@@ -1,0 +1,93 @@
+/* 《拉格朗日 · LAGRANGE》美术馆 / 天文台级去 AI 味视觉令牌（冷曜石墨 / 策展素纸 / 暗绿石板） */
+
+:root {
+  /* 矿物级低饱和 5 色物理语义字典（浅底 · 策展素纸） */
+  --phys-force: #B83B2A;
+  --phys-kinematics: #235A8C;
+  --phys-acceleration: #9A6B1F;
+  --phys-field: #1E6F5C;
+  --phys-energy: #634A8C;
+  --phys-neutral: #3F3E3A;
+
+  /* 矿物级低饱和 5 色物理语义字典（深底 · 冷曜石墨 / 暗绿石板） */
+  --phys-dark-force: #D47B6A;
+  --phys-dark-kinematics: #7FA8CE;
+  --phys-dark-acceleration: #C8A86B;
+  --phys-dark-field: #76B39D;
+  --phys-dark-energy: #A594C8;
+  --phys-dark-neutral: #C4C1B8;
+
+  /* 动态主色调（由 theme.ts 实时覆写，克制低饱和） */
+  --accent-hue: 39;
+  --brand: hsl(39 44% 60%);
+  --brand-soft: hsla(39, 44%, 60%, 0.12);
+  --brand-border: hsla(39, 44%, 60%, 0.34);
+  --brand-ink: #0D0D0E;
+
+  /* 1. 冷曜石墨 · Leica Obsidian（纯正炭黑石墨，告别发蓝 AI 暗黑底） */
+  --bg: #0D0D0E;
+  --surface: #141416;
+  --surface-2: #1C1C20;
+  --canvas-bg: #09090B;
+  --ink: #ECEAE4;
+  --muted: #94918A;
+  --hairline: rgba(236, 234, 228, 0.12);
+
+  /* 统一别名 */
+  --a-bg: var(--bg);
+  --a-surface: var(--surface);
+  --a-window-bg: var(--canvas-bg);
+  --a-ink: var(--ink);
+  --a-muted: var(--muted);
+  --a-brand: var(--brand);
+  --a-hairline: var(--hairline);
+
+  --b-bg: var(--bg);
+  --b-surface: var(--surface);
+  --b-ink: var(--ink);
+  --b-muted: var(--muted);
+  --b-hairline: var(--hairline);
+
+  /* 活公式当前底色对应的语义色 */
+  --eq-force: var(--phys-dark-force);
+  --eq-kinematics: var(--phys-dark-kinematics);
+  --eq-acceleration: var(--phys-dark-acceleration);
+  --eq-field: var(--phys-dark-field);
+  --eq-energy: var(--phys-dark-energy);
+  --eq-neutral: var(--phys-dark-neutral);
+
+  --portal-bg: #070708;
+  --portal-ivory: #ECEAE4;
+  --portal-graphite: #C9C6BE;
+
+  --topbar-h: 52px;
+}
+
+/* 3. 暗绿石板 · Observatory Slate（格林尼治天文台深苔石板） */
+:root[data-atmosphere='midnight'] {
+  --bg: #0E1311;
+  --surface: #141B18;
+  --surface-2: #1B2420;
+  --canvas-bg: #0A0F0D;
+  --ink: #EAE6DC;
+  --muted: #8D9992;
+  --hairline: rgba(234, 230, 220, 0.12);
+}
+
+/* 2. 策展素纸 · Swiss Gallery（美术馆暖白宣纸 + 浓墨黑） */
+:root[data-atmosphere='ivory'] {
+  --bg: #F6F5F0;
+  --surface: #FFFFFF;
+  --surface-2: #ECEAE3;
+  --canvas-bg: #FFFFFF;
+  --ink: #141413;
+  --muted: #5E5C56;
+  --hairline: rgba(20, 20, 19, 0.12);
+
+  --eq-force: var(--phys-force);
+  --eq-kinematics: var(--phys-kinematics);
+  --eq-acceleration: var(--phys-acceleration);
+  --eq-field: var(--phys-field);
+  --eq-energy: var(--phys-energy);
+  --eq-neutral: var(--phys-neutral);
+}
