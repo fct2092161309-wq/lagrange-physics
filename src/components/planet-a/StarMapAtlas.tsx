@@ -24,8 +24,8 @@ type OutputPassNS = typeof import('three/examples/jsm/postprocessing/OutputPass.
  * 极慢自转 0.014 rad/s；拖转/缩放/悬停即暂停。默认零常驻文字。
  * ──────────────────────────────────────────────────────────────── */
 const TAU = Math.PI * 2;
-const R_IN = 1.7;          // 星核内缘（古代）
-const R_OUT = 13.2;        // 外臂尽头（当代前沿）
+const R_IN = 2.0;          // 星核内缘（古代）
+const R_OUT = 15.2;        // 外臂尽头（当代前沿）
 const WIND = 1.95;         // 对数旋臂缠绕系数
 const SPIN_RATE = 0.014;   // rad/s，约 449s 一周
 const DUST_N = 1600;
@@ -156,18 +156,79 @@ function buildLayout(): GalaxyLayout {
   };
 
   for (const a of ATOMS) {
-    place('atom', a.id, a.domain, a.year, { r: 0.22, a: 0.05, y: 0.8 },
+    place('atom', a.id, a.domain, a.year, { r: 0.36, a: 0.11, y: 0.9 },
       `${a.yearLabel} · ${a.title} · ${LANE_TITLE.get(a.domain) ?? ''}`, { atom: a });
   }
   for (const f of FIGURES) {
     const era = ERAS.find((e) => e.id === f.era);
     const midYear = era ? (era.yearStart + era.yearEnd) / 2 : 1900;
-    place('figure', f.id, f.domain, midYear, { r: 0.5, a: 0.11, y: 1.1 },
+    place('figure', f.id, f.domain, midYear, { r: 0.65, a: 0.16, y: 1.15 },
       `${f.years} · ${f.name} · ${LANE_TITLE.get(f.domain) ?? ''}`, { figure: f });
   }
   for (const ev of EVENTS) {
-    place('event', ev.id, ev.domain, ev.year, { r: 0.4, a: 0.09, y: 1.0 },
+    place('event', ev.id, ev.domain, ev.year, { r: 0.55, a: 0.14, y: 1.05 },
       `${ev.yearLabel} · ${ev.title} · ${LANE_TITLE.get(ev.domain) ?? ''}`, { event: ev });
+  }
+
+  /* 确定性 3D 最小间距松弛：保证 96 颗星辰及双星环绝不重合，同时保留 5 旋臂秩序 */
+  const clearance = (s: LayoutStar): number =>
+    s.kind === 'atom'
+      ? s.atom?.labKind === '3d'
+        ? 0.78
+        : 0.62
+      : s.kind === 'figure'
+        ? 0.58
+        : 0.42;
+
+  for (let iter = 0; iter < 90; iter++) {
+    let moved = false;
+    for (let i = 0; i < stars.length; i++) {
+      const a = stars[i];
+      const ra = clearance(a);
+      for (let j = i + 1; j < stars.length; j++) {
+        const b = stars[j];
+        const minDist = ra + clearance(b) + 0.28;
+        let dx = b.x - a.x;
+        let dy = b.y - a.y;
+        let dz = b.z - a.z;
+        let distSq = dx * dx + dy * dy + dz * dz;
+        if (distSq >= minDist * minDist) continue;
+        moved = true;
+        if (distSq < 1e-6) {
+          const ang = ((i * 37 + j * 17) % 360) * (Math.PI / 180);
+          dx = Math.cos(ang) * 0.01;
+          dy = ((i + j) % 2 === 0 ? 1 : -1) * 0.004;
+          dz = Math.sin(ang) * 0.01;
+          distSq = dx * dx + dy * dy + dz * dz;
+        }
+        const dist = Math.sqrt(distSq);
+        const push = (minDist - dist) * 0.52;
+        const nx = dx / dist;
+        const ny = dy / dist;
+        const nz = dz / dist;
+        // 优先在星盘 XZ 平面舒展开，Y 轴辅以柔和纵深错落
+        a.x -= nx * push;
+        a.y -= ny * push * 0.42;
+        a.z -= nz * push;
+        b.x += nx * push;
+        b.y += ny * push * 0.42;
+        b.z += nz * push;
+      }
+    }
+    for (const s of stars) {
+      const r = Math.hypot(s.x, s.z);
+      const minR = R_IN * 0.78;
+      const maxR = R_OUT * 1.1;
+      if (r > 1e-5 && (r < minR || r > maxR)) {
+        const targetR = r < minR ? minR : maxR;
+        const scale = targetR / r;
+        s.x *= scale;
+        s.z *= scale;
+      }
+      if (s.y > 1.45) s.y = 1.45;
+      else if (s.y < -1.45) s.y = -1.45;
+    }
+    if (!moved) break;
   }
 
   /* 星尘：沿 5 臂对数螺旋散布 + 16% 核球/晕族弥散 */
