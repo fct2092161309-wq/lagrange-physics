@@ -80,11 +80,6 @@ export const ConnectedSpringsLab: FC<LabRuntimeProps> = ({
     const TPre = m2 * g;
     const G1 = m1 * g;
     const G2 = m2 * g;
-
-    const Fsp = cut === 2 ? 0 : FspPre;
-    const T = cut === 0 ? TPre : 0;
-    const a1Up = cut === 0 ? 0 : cut === 1 ? FspPre / m1 - g : -g;
-    const a2Up = cut === 0 ? 0 : -g;
     const extPre = FspPre / k;
     const EpPre = (FspPre * FspPre) / (2 * k);
 
@@ -200,12 +195,41 @@ export const ConnectedSpringsLab: FC<LabRuntimeProps> = ({
       const blockH = (compact ? 24 : 32) * clamp(sc, 0.78, 1);
       const stringLen = 52 * sc;
 
-      const block1Top = ceilingY + springLen;
+      /* 演示播放时：cut=0 在 0.75s 自动剪断轻绳并展示 m₁ 向上回弹 + m₂ 自由下落；cut=1/2 立即演示剪断后真实运动 */
+      const cyc = elapsedRef.current % 4.5;
+      const autoCutAt = cut === 0 ? 0.75 : 0.25;
+      const playingCut = isPlaying && cyc >= autoCutAt;
+      const effCut = cut !== 0 ? cut : playingCut ? 1 : 0;
+      const tau = playingCut ? Math.min(cyc - autoCutAt, 2.2) : 0;
+
+      const Fsp = effCut === 2 ? 0 : FspPre;
+      const T = effCut === 0 ? TPre : 0;
+      const a1Up = effCut === 0 ? 0 : effCut === 1 ? FspPre / m1 - g : -g;
+      const a2Up = effCut === 0 ? 0 : -g;
+
+      let dy1 = 0;
+      let dy2 = 0;
+      if (tau > 0) {
+        if (effCut === 1) {
+          // 剪轻绳：弹簧弹力不突变 → m₁ 向上做简谐回弹，m₂ 立即自由落体向下
+          const omega = Math.sqrt(k / Math.max(m1, 0.2)) * 0.42;
+          const recoilAmp = Math.min(springLen * 0.42, (m2 / (m1 + m2)) * 42 * sc);
+          dy1 = -recoilAmp * (1 - Math.cos(Math.min(omega * tau, Math.PI * 2.5))) * Math.exp(-tau * 0.45);
+          dy2 = Math.min(contentBottom - (ceilingY + springLen + blockH + stringLen + blockH) - 4, 52 * sc * tau * tau);
+        } else if (effCut === 2) {
+          // 剪弹簧：弹簧力骤零，两物块一起以 g 向下自由落体
+          const fall = Math.min(contentBottom - (ceilingY + springLen + blockH + stringLen + blockH) - 4, 42 * sc * tau * tau);
+          dy1 = fall;
+          dy2 = fall;
+        }
+      }
+
+      const block1Top = ceilingY + springLen + dy1;
       const block1CY = block1Top + blockH / 2;
       const block1Bottom = block1Top + blockH;
-      const block2Top = block1Bottom + stringLen;
+      const block2Top = ceilingY + springLen + blockH + stringLen + dy2;
       const block2CY = block2Top + blockH / 2;
-      const midString = block1Bottom + stringLen / 2;
+      const midString = ceilingY + springLen + blockH + stringLen / 2;
 
       const pulse = 0.5 + 0.5 * Math.sin(elapsedRef.current * 5.2);
 
@@ -259,10 +283,10 @@ export const ConnectedSpringsLab: FC<LabRuntimeProps> = ({
         ctx.shadowColor = springHi ? cForce : cKin;
         ctx.shadowBlur = springHi ? 12 : 8;
       }
-      if (cut === 2) {
-        const span = block1Top - ceilingY;
-        drawZig(ceilingY, ceilingY + span * 0.36);
-        drawZig(block1Top - span * 0.36, block1Top);
+      if (effCut === 2) {
+        const span = Math.max(18, block1Top - ceilingY);
+        drawZig(ceilingY, ceilingY + span * 0.28);
+        drawZig(block1Top - span * 0.28, block1Top);
       } else {
         drawZig(ceilingY, block1Top);
       }
@@ -277,12 +301,12 @@ export const ConnectedSpringsLab: FC<LabRuntimeProps> = ({
         ctx.shadowColor = stringHi ? cForce : cNeutral;
         ctx.shadowBlur = stringHi ? 12 : 8;
       }
-      if (cut === 1) {
+      if (effCut === 1) {
         const gapHalf = 11 * sc;
         ctx.beginPath();
         ctx.moveTo(cx, block1Bottom);
-        ctx.lineTo(cx, midString - gapHalf);
-        ctx.moveTo(cx, midString + gapHalf);
+        ctx.lineTo(cx, Math.max(block1Bottom + 4, midString - gapHalf));
+        ctx.moveTo(cx, Math.min(block2Top - 4, midString + gapHalf));
         ctx.lineTo(cx, block2Top);
         ctx.stroke();
       } else {
@@ -294,10 +318,10 @@ export const ConnectedSpringsLab: FC<LabRuntimeProps> = ({
       ctx.restore();
 
       /* ---------- 剪断标记 ---------- */
-      if (cut !== 0) {
-        const breakY = cut === 1 ? midString : (ceilingY + block1Top) / 2;
-        if (dark) {
-          /* 运动主体尾迹：脉冲环残影，多段渐隐 */
+      if (effCut !== 0) {
+        const breakY = effCut === 1 ? midString : (ceilingY + block1Top) / 2;
+        {
+          /* 脉冲环残影（深浅双底均可见） */
           for (let k = 1; k <= 3; k++) {
             const echoPulse = 0.5 + 0.5 * Math.sin(elapsedRef.current * 5.2 - k * 0.55);
             ctx.save();

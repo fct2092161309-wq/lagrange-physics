@@ -364,6 +364,33 @@ export const PlaneMirrorRefractionLab: FC<LabRuntimeProps> = ({
       drawArrow(m2x, m2y, m2x - backLen, m2y, cField, 1.6, 6, false, 0.8);
       drawLine(m2x, m2y, ix, imgTipY, cField, 1.3, true, 0.42, false);
 
+      /* 播放时沿入射与反射光路行进光子波包 */
+      if (active && isPlaying) {
+        const phase = (elapsedRef.current * 0.65) % 1;
+        const drawPulse = (ax: number, ay: number, bx: number, by: number, tVal: number) => {
+          const px = ax + (bx - ax) * tVal;
+          const py = ay + (by - ay) * tVal;
+          ctx.save();
+          ctx.fillStyle = cAcc;
+          if (dark) {
+            ctx.shadowColor = cAcc;
+            ctx.shadowBlur = 10;
+          }
+          ctx.beginPath();
+          ctx.arc(px, py, 3.8, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        };
+        if (phase < 0.5) {
+          drawPulse(ox, objTipY, mirrorX, hitY, phase * 2);
+          drawPulse(ox, objTipY, m2x, m2y, phase * 2);
+        } else {
+          const t2 = (phase - 0.5) * 2;
+          drawPulse(mirrorX, hitY, reflX, reflY, t2);
+          drawPulse(m2x, m2y, m2x - backLen, m2y, t2);
+        }
+      }
+
       /* 入射角 i 与反射角 r */
       const M = { x: mirrorX, y: hitY };
       const normalLeftAngle = Math.atan2(0, -1); // π
@@ -472,6 +499,33 @@ export const PlaneMirrorRefractionLab: FC<LabRuntimeProps> = ({
       const endY = clamp(ty, oy, bottomY);
       drawArrow(ox, oy, endX, endY, cField, 2.2, 8, false);
       drawLabel(`r = ${rDeg.toFixed(1)}°`, endX + 6, endY - 12, cKin, hi('r'), 'left', 'middle', minFont, true);
+
+      /* 播放时行进光子波包：空气中快，入水后按 1/n₂ 明显减速 */
+      if (active && isPlaying) {
+        const split = 1 / (1 + n2);
+        const phase = (elapsedRef.current * 0.52) % 1;
+        let px: number;
+        let py: number;
+        if (phase < split) {
+          const f = phase / split;
+          px = sx + (ox - sx) * f;
+          py = sy + (oy - sy) * f;
+        } else {
+          const f = (phase - split) / (1 - split);
+          px = ox + (endX - ox) * f;
+          py = oy + (endY - oy) * f;
+        }
+        ctx.save();
+        ctx.fillStyle = cAcc;
+        if (dark) {
+          ctx.shadowColor = cAcc;
+          ctx.shadowBlur = 10;
+        }
+        ctx.beginPath();
+        ctx.arc(px, py, 4, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
 
       /* 角度弧 */
       const arcR = clamp(Math.min(plotH * 0.16, 46), 24, 46);

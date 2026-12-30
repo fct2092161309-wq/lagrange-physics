@@ -445,8 +445,8 @@ export const ConvexLensLab: FC<LabRuntimeProps> = ({
         }
       }
 
-      /* 光脉冲与渐隐尾迹（dark 下沿光心光线运动） */
-      if (dark && active && isPlaying) {
+      /* 光脉冲与渐隐尾迹（深浅双底均沿光心光线运动） */
+      if (active && isPlaying) {
         const endY2 = axisY + slope2 * (xR - lensX);
         if (Number.isFinite(endY2)) {
           const dx = xR - ox;

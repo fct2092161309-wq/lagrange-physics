@@ -96,6 +96,7 @@ export const OrbitalTransferLab: FC<LabRuntimeProps> = ({
     const v1 = Math.sqrt(mu / R1);
     const v2 = Math.sqrt(mu / R2);
     const w1 = Math.sqrt(mu / (R1 * R1 * R1));
+    const w2 = Math.sqrt(mu / (R2 * R2 * R2));
     const T1 = 2 * Math.PI * Math.sqrt((R1 * R1 * R1) / mu);
     const T2 = 2 * Math.PI * Math.sqrt((R2 * R2 * R2) / mu);
 
@@ -108,8 +109,12 @@ export const OrbitalTransferLab: FC<LabRuntimeProps> = ({
     const Ttrans = 2 * Math.PI * Math.sqrt((aSemi * aSemi * aSemi) / mu);
     const hAng = Math.sqrt(mu * aSemi * (1 - ecc * ecc));
 
-    /* 统一视觉时间比例：近地轨道约 3.2 s 一圈，高轨最多 24 s 一圈 */
-    const timeScale = Math.max(T1 / 3.2, T2 / 24);
+    /* 统一视觉时间比例：单轨观察时使用；stage=0 时 4.6s 内完成完整霍曼变轨（近地→点火1→椭圆→点火2→高轨） */
+    const timeScale = Math.max(T1 / 3.2, T2 / 14);
+    const TRANSFER_CYCLE = 4.6;
+    const T_BURN1 = 0.9;
+    const T_BURN2 = 3.05;
+    const BURN_FLASH = 0.42;
 
     const hi = (sym: string): boolean =>
       highlightedSymbol === sym || hoverRef.current === sym;
@@ -227,8 +232,123 @@ export const OrbitalTransferLab: FC<LabRuntimeProps> = ({
       const bPx = Math.sqrt(Math.max(1, r1Px * r2Px));
 
       const elapsed = elapsedRef.current;
+
+      /* ---------- 统一轨迹采样器：stage=0 执行完整霍曼三段变轨 ---------- */
+      const sampleOrbit = (tSec: number) => {
+        if (stage === 0) {
+          const tc = tSec % TRANSFER_CYCLE;
+          if (tc < T_BURN1) {
+            // 阶段 1：近地圆轨道蓄势，从 -120° 滑向近地点 P (0°)
+            const f = tc / T_BURN1;
+            const ang = -((Math.PI * 2) / 3) * (1 - f);
+            return {
+              phase: 0 as 0 | 1 | 2,
+              burn: 0 as 0 | 1 | 2,
+              sx: cx + r1Px * Math.cos(ang),
+              sy: cy - r1Px * Math.sin(ang),
+              tx: -Math.sin(ang),
+              ty: -Math.cos(ang),
+              rCur: R1,
+              vCur: v1,
+              wCur: w1,
+              TCur: T1
+            };
+          }
+          if (tc < T_BURN2) {
+            // 阶段 2：近地点点火 +Δv₁ 后沿霍曼转移椭圆由 P (E=0) 飞向远地点 A (E=π)
+            const f = (tc - T_BURN1) / (T_BURN2 - T_BURN1);
+            const meanAnomaly = f * Math.PI;
+            const E = solveKepler(meanAnomaly, ecc);
+            const ex = aPx * (Math.cos(E) - ecc);
+            const ey = bPx * Math.sin(E);
+            let dx = -aPx * Math.sin(E);
+            let dy = -bPx * Math.cos(E);
+            const norm = Math.hypot(dx, dy) || 1;
+            dx /= norm;
+            dy /= norm;
+            const rNow = aSemi * (1 - ecc * Math.cos(E));
+            const vNow = Math.sqrt(Math.max(0, mu * (2 / rNow - 1 / aSemi)));
+            return {
+              phase: 1 as 0 | 1 | 2,
+              burn: tc - T_BURN1 < BURN_FLASH ? (1 as 0 | 1 | 2) : (0 as 0 | 1 | 2),
+              sx: cx + ex,
+              sy: cy - ey,
+              tx: dx,
+              ty: dy,
+              rCur: rNow,
+              vCur: vNow,
+              wCur: hAng / (rNow * rNow),
+              TCur: Ttrans
+            };
+          }
+          // 阶段 3：远地点二次点火 +Δv₂ 后进入高轨圆轨道（从 π 逆时针巡航）
+          const f = (tc - T_BURN2) / (TRANSFER_CYCLE - T_BURN2);
+          const ang = Math.PI + f * (Math.PI * 0.72);
+          return {
+            phase: 2 as 0 | 1 | 2,
+            burn: tc - T_BURN2 < BURN_FLASH ? (2 as 0 | 1 | 2) : (0 as 0 | 1 | 2),
+            sx: cx + r2Px * Math.cos(ang),
+            sy: cy - r2Px * Math.sin(ang),
+            tx: -Math.sin(ang),
+            ty: -Math.cos(ang),
+            rCur: R2,
+            vCur: v2,
+            wCur: w2,
+            TCur: T2
+          };
+        }
+        if (stage === 2) {
+          const ang = Math.PI + (tSec * 2 * Math.PI * timeScale) / T2;
+          return {
+            phase: 2 as 0 | 1 | 2,
+            burn: 0 as 0 | 1 | 2,
+            sx: cx + r2Px * Math.cos(ang),
+            sy: cy - r2Px * Math.sin(ang),
+            tx: -Math.sin(ang),
+            ty: -Math.cos(ang),
+            rCur: R2,
+            vCur: v2,
+            wCur: w2,
+            TCur: T2
+          };
+        }
+        const meanAnomaly = (tSec * 2 * Math.PI * timeScale) / Ttrans;
+        const E = solveKepler(meanAnomaly, ecc);
+        const ex = aPx * (Math.cos(E) - ecc);
+        const ey = bPx * Math.sin(E);
+        let dx = -aPx * Math.sin(E);
+        let dy = -bPx * Math.cos(E);
+        const norm = Math.hypot(dx, dy) || 1;
+        dx /= norm;
+        dy /= norm;
+        const rNow = aSemi * (1 - ecc * Math.cos(E));
+        const vNow = Math.sqrt(Math.max(0, mu * (2 / rNow - 1 / aSemi)));
+        return {
+          phase: 1 as 0 | 1 | 2,
+          burn: 0 as 0 | 1 | 2,
+          sx: cx + ex,
+          sy: cy - ey,
+          tx: dx,
+          ty: dy,
+          rCur: rNow,
+          vCur: vNow,
+          wCur: hAng / (rNow * rNow),
+          TCur: Ttrans
+        };
+      };
+
+      const cur = sampleOrbit(elapsed);
+      const activePhase = cur.phase;
       const stageText =
-        stage === 0 ? '近地圆轨道' : stage === 1 ? '霍曼转移椭圆' : '高轨圆轨道';
+        cur.burn === 1
+          ? '一次点火 +Δv₁'
+          : cur.burn === 2
+            ? '二次点火 +Δv₂'
+            : activePhase === 0
+              ? '近地圆轨道'
+              : activePhase === 1
+                ? '霍曼转移椭圆'
+                : '高轨圆轨道';
 
       /* ---------- 背景参考同心圆 ---------- */
       ctx.save();
@@ -244,11 +364,11 @@ export const OrbitalTransferLab: FC<LabRuntimeProps> = ({
       /* ---------- 近地圆轨道 ---------- */
       ctx.save();
       ctx.strokeStyle = cKin;
-      ctx.globalAlpha = stage === 0 ? 0.9 : 0.38;
-      ctx.lineWidth = stage === 0 ? 2.2 : 1.2;
+      ctx.globalAlpha = activePhase === 0 ? 0.92 : 0.36;
+      ctx.lineWidth = activePhase === 0 ? 2.2 : 1.2;
       if (dark) {
         ctx.shadowColor = cKin;
-        ctx.shadowBlur = stage === 0 ? 10 : 8;
+        ctx.shadowBlur = activePhase === 0 ? 10 : 6;
       }
       ctx.beginPath();
       ctx.arc(cx, cy, r1Px, 0, Math.PI * 2);
@@ -258,11 +378,11 @@ export const OrbitalTransferLab: FC<LabRuntimeProps> = ({
       /* ---------- 高轨圆轨道 ---------- */
       ctx.save();
       ctx.strokeStyle = cKin;
-      ctx.globalAlpha = stage === 2 ? 0.9 : 0.38;
-      ctx.lineWidth = stage === 2 ? 2.2 : 1.2;
+      ctx.globalAlpha = activePhase === 2 ? 0.92 : 0.36;
+      ctx.lineWidth = activePhase === 2 ? 2.2 : 1.2;
       if (dark) {
         ctx.shadowColor = cKin;
-        ctx.shadowBlur = stage === 2 ? 10 : 8;
+        ctx.shadowBlur = activePhase === 2 ? 10 : 6;
       }
       ctx.beginPath();
       ctx.arc(cx, cy, r2Px, 0, Math.PI * 2);
@@ -272,12 +392,12 @@ export const OrbitalTransferLab: FC<LabRuntimeProps> = ({
       /* ---------- 霍曼转移椭圆（焦点在中心天体） ---------- */
       ctx.save();
       ctx.strokeStyle = cAcc;
-      ctx.globalAlpha = stage === 1 ? 0.95 : 0.5;
-      ctx.lineWidth = stage === 1 ? 2.2 : 1.4;
+      ctx.globalAlpha = activePhase === 1 ? 0.96 : 0.48;
+      ctx.lineWidth = activePhase === 1 ? 2.3 : 1.4;
       ctx.setLineDash([6, 5]);
       if (dark) {
         ctx.shadowColor = cAcc;
-        ctx.shadowBlur = stage === 1 ? 12 : 8;
+        ctx.shadowBlur = activePhase === 1 ? 12 : 6;
       }
       ctx.beginPath();
       for (let i = 0; i <= 96; i++) {
@@ -359,76 +479,49 @@ export const OrbitalTransferLab: FC<LabRuntimeProps> = ({
       hitsRef.current.push({ sym: 'M', x: cx, y: cy, r: bodyR + 12 });
 
       /* ---------- 卫星位置与实时运动量 ---------- */
-      let rCur = R1;
-      let vCur = v1;
-      let wCur = w1;
-      let TCur = T1;
-      let sx = cx + r1Px;
-      let sy = cy;
-      let tx = 0;
-      let ty = -1;
+      const { rCur, vCur, wCur, TCur, sx, sy, tx, ty, burn } = cur;
 
-      if (stage === 0) {
-        const ang = (elapsed * 2 * Math.PI * timeScale) / T1;
-        sx = cx + r1Px * Math.cos(ang);
-        sy = cy - r1Px * Math.sin(ang);
-        tx = -Math.sin(ang);
-        ty = -Math.cos(ang);
-      } else if (stage === 2) {
-        const ang = Math.PI + (elapsed * 2 * Math.PI * timeScale) / T2;
-        sx = cx + r2Px * Math.cos(ang);
-        sy = cy - r2Px * Math.sin(ang);
-        tx = -Math.sin(ang);
-        ty = -Math.cos(ang);
-      } else {
-        const meanAnomaly = (elapsed * 2 * Math.PI * timeScale) / Ttrans;
-        const E = solveKepler(meanAnomaly, ecc);
-        const ex = aPx * (Math.cos(E) - ecc);
-        const ey = bPx * Math.sin(E);
-        sx = cx + ex;
-        sy = cy - ey;
-        let dx = -aPx * Math.sin(E);
-        let dy = -bPx * Math.cos(E);
-        const norm = Math.hypot(dx, dy) || 1;
-        dx /= norm;
-        dy /= norm;
-        tx = dx;
-        ty = dy;
-        rCur = aSemi * (1 - ecc * Math.cos(E));
-        vCur = Math.sqrt(Math.max(0, mu * (2 / rCur - 1 / aSemi)));
-        wCur = hAng / (rCur * rCur);
-        TCur = Ttrans;
-      }
-
-      /* ---------- 卫星运动尾迹（仅 dark） ---------- */
-      if (dark) {
-        const trailN = 8;
+      /* ---------- 卫星运动尾迹（深浅双底均可见） ---------- */
+      {
+        const trailN = 10;
         ctx.save();
-        ctx.fillStyle = cKin;
+        ctx.fillStyle = activePhase === 1 ? cAcc : cKin;
         for (let k = trailN; k >= 1; k--) {
-          const back = elapsed - k * 0.055;
+          const back = elapsed - k * 0.045;
           if (back < 0) continue;
-          let txp = cx + r1Px;
-          let typ = cy;
-          if (stage === 0) {
-            const a = (back * 2 * Math.PI * timeScale) / T1;
-            txp = cx + r1Px * Math.cos(a);
-            typ = cy - r1Px * Math.sin(a);
-          } else if (stage === 2) {
-            const a = Math.PI + (back * 2 * Math.PI * timeScale) / T2;
-            txp = cx + r2Px * Math.cos(a);
-            typ = cy - r2Px * Math.sin(a);
-          } else {
-            const ma = (back * 2 * Math.PI * timeScale) / Ttrans;
-            const E = solveKepler(ma, ecc);
-            txp = cx + aPx * (Math.cos(E) - ecc);
-            typ = cy - bPx * Math.sin(E);
-          }
-          ctx.globalAlpha = 0.06 + 0.26 * (1 - k / (trailN + 1));
+          const prev = sampleOrbit(back);
+          ctx.globalAlpha = (dark ? 0.07 : 0.06) + (dark ? 0.30 : 0.24) * (1 - k / (trailN + 1));
           ctx.beginPath();
-          ctx.arc(txp, typ, (compact ? 4 : 4.8) * (1 - k * 0.07), 0, Math.PI * 2);
+          ctx.arc(prev.sx, prev.sy, (compact ? 3.8 : 4.6) * (1 - k * 0.065), 0, Math.PI * 2);
           ctx.fill();
         }
+        ctx.restore();
+      }
+
+      /* ---------- 点火推力焰（Burn 1 / Burn 2） ---------- */
+      if (burn !== 0) {
+        const bx = burn === 1 ? perigeeX : apogeeX;
+        const by = cy;
+        ctx.save();
+        ctx.strokeStyle = cForce;
+        ctx.lineWidth = 2;
+        ctx.globalAlpha = 0.72;
+        ctx.beginPath();
+        ctx.arc(bx, by, 13, 0, Math.PI * 2);
+        ctx.stroke();
+        // 反向喷焰锥（背离速度切向）
+        const fx = sx - tx * 22;
+        const fy = sy - ty * 22;
+        const px = -ty * 5.5;
+        const py = tx * 5.5;
+        ctx.fillStyle = cForce;
+        ctx.globalAlpha = 0.85;
+        ctx.beginPath();
+        ctx.moveTo(sx + px * 0.45, sy + py * 0.45);
+        ctx.lineTo(fx, fy);
+        ctx.lineTo(sx - px * 0.45, sy - py * 0.45);
+        ctx.closePath();
+        ctx.fill();
         ctx.restore();
       }
 
@@ -563,7 +656,7 @@ export const OrbitalTransferLab: FC<LabRuntimeProps> = ({
         stageText,
         panelX,
         panelTop + 4 + rowH + 2,
-        stage === 1 ? cAcc : cKin,
+        burn !== 0 ? cForce : activePhase === 1 ? cAcc : cKin,
         true,
         'left',
         titleSize

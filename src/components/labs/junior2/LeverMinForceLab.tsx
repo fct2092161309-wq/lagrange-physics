@@ -74,13 +74,7 @@ export const LeverMinForceLab: FC<LabRuntimeProps> = ({
 
     const minFont = compact ? 11 : 12;
     const margin = compact ? 10 : 14;
-
-    const alphaRad = (alpha * Math.PI) / 180;
-    const sinAlpha = Math.sin(alphaRad);
-    const cosAlpha = Math.cos(alphaRad);
-    const F1 = (G * L2) / Math.max(L1 * sinAlpha, 0.0001);
     const Fmin = (G * L2) / Math.max(L1, 0.0001);
-    const isMin = Math.abs(alpha - 90) <= 2.5;
 
     const hi = (sym: string): boolean =>
       highlightedSymbol === sym || hoverRef.current === sym;
@@ -319,6 +313,16 @@ export const LeverMinForceLab: FC<LabRuntimeProps> = ({
       ctx.restore();
       drawLabel('G', loadX, boxTop + boxH / 2, cForce, hi('F2'), 'center', 'middle', minFont, true);
 
+      const alphaNow =
+        active && isPlaying && !stopped
+          ? 28 + 124 * (0.5 - 0.5 * Math.cos(((elapsedRef.current % 4.4) / 4.4) * Math.PI * 2))
+          : alpha;
+      const alphaRad = (alphaNow * Math.PI) / 180;
+      const sinAlpha = Math.sin(alphaRad);
+      const cosAlpha = Math.cos(alphaRad);
+      const F1 = (G * L2) / Math.max(L1 * sinAlpha, 0.0001);
+      const isMin = Math.abs(alphaNow - 90) <= 3.0;
+
       const maxForceRef = Math.max(G, F1, Fmin, 0.01);
       const maxArrow = clamp(plotH * 0.2, 34, 62);
       const lenF2 = clamp((G / maxForceRef) * maxArrow, 18, maxArrow);
@@ -361,7 +365,7 @@ export const LeverMinForceLab: FC<LabRuntimeProps> = ({
       ctx.restore();
       const arcMid = alphaRad / 2;
       drawLabel(
-        `α=${alpha.toFixed(0)}°`,
+        `α=${alphaNow.toFixed(0)}°`,
         pStartX + Math.cos(arcMid) * (arcR + 18),
         pStartY + Math.sin(arcMid) * (arcR + 18),
         cKin,
@@ -507,7 +511,7 @@ export const LeverMinForceLab: FC<LabRuntimeProps> = ({
 
       /* 底部 HUD */
       drawLabel(
-        `G=${G.toFixed(1)}N  L2=${L2.toFixed(2)}m  L1=${L1.toFixed(2)}m  α=${alpha.toFixed(0)}°   F1=${F1.toFixed(2)}N  Fmin=${Fmin.toFixed(2)}N`,
+        `G=${G.toFixed(1)}N  L2=${L2.toFixed(2)}m  L1=${L1.toFixed(2)}m  α=${alphaNow.toFixed(0)}°   F1=${F1.toFixed(2)}N  Fmin=${Fmin.toFixed(2)}N`,
         margin,
         height - margin - minFont / 2,
         cForce,

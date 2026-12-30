@@ -2663,7 +2663,7 @@ const ORBITAL_TRANSFER_ATOM: KnowledgeAtom = {
     },
     {
       key: 'stage',
-      label: '变轨阶段 stage（0 近地圆 / 1 转移椭圆 / 2 高轨圆）',
+      label: '变轨模式 stage（0 全程变轨 / 1 转移椭圆 / 2 高轨圆）',
       symbolKey: 'stage',
       role: 'neutral',
       min: 0,
