@@ -284,7 +284,7 @@ void main() {
 }
 `;
 
-/* ── 第一幕星空：微光点精灵，缓慢闪烁（低亮度克制细腻，绝不刺眼） ── */
+/* ── 第一幕星空：天文级多星等繁星，锐利星核 + 柔和光晕 + 缓慢闪烁 ── */
 const FIELD_VERT = /* glsl */ `
 attribute float aSize;
 attribute float aPhase;
@@ -293,11 +293,15 @@ uniform float uTime;
 uniform float uScale;
 varying vec3 vColor;
 varying float vTw;
+varying float vBright;
 void main() {
   vColor = aColor;
-  vTw = 0.78 + 0.22 * sin(uTime * 0.7 + aPhase);
+  float rate = 0.5 + 0.65 * fract(aPhase * 1.37);
+  vTw = 0.76 + 0.24 * sin(uTime * rate + aPhase);
+  vBright = max(aColor.r, max(aColor.g, aColor.b));
   vec4 mv = modelViewMatrix * vec4(position, 1.0);
-  gl_PointSize = aSize * uScale * (34.0 / -mv.z);
+  float px = aSize * uScale * (58.0 / max(-mv.z, 14.0));
+  gl_PointSize = clamp(px, 1.35 * uScale, 9.5 * uScale);
   gl_Position = projectionMatrix * mv;
 }
 `;
@@ -305,9 +309,15 @@ const FIELD_FRAG = /* glsl */ `
 uniform float uOpacity;
 varying vec3 vColor;
 varying float vTw;
+varying float vBright;
 void main() {
-  float d = length(gl_PointCoord - 0.5);
-  float a = smoothstep(0.5, 0.1, d);
+  vec2 uv = gl_PointCoord - 0.5;
+  float d = length(uv);
+  float core = exp(-d * d * 28.0) * 0.92;
+  float halo = smoothstep(0.5, 0.06, d) * 0.52;
+  // 一等导星附加极细微的十字星芒，增强星空精致感且绝不刺眼
+  float crossSpike = step(0.84, vBright) * (exp(-abs(uv.x) * 28.0) * exp(-abs(uv.y) * 6.0) + exp(-abs(uv.y) * 28.0) * exp(-abs(uv.x) * 6.0)) * 0.35;
+  float a = clamp(core + halo + crossSpike, 0.0, 1.0);
   gl_FragColor = vec4(vColor, a * vTw * uOpacity);
   #include <colorspace_fragment>
 }
@@ -332,9 +342,10 @@ interface PortalApi {
 
 /**
  * 拉格朗日 3D 双星门户（四幕星空版）。
- * 第一幕：首帧即深邃克制的微光星空；第二幕 0.2–1.6s 中央「物理」+ PHYSICS · LAGRANGE 渐隐；
- * 第三幕 1.7–3.0s 副标题「物理，看见世界的工具。」渐隐；第四幕 3.1s 起文字彻底消失，
- * 只剩两颗相互吸引环绕的 3D 星球。不悬停时 100% 纯净无字；仅悬停某星时底边浮现单行极简提示。
+ * 第一幕：首帧即深邃繁星天幕（全域星场 + 倾斜银道微尘带 + 导星层次）；
+ * 第二幕 0.2–2.05s 中央「物理」+ PHYSICS · LAGRANGE 渐隐；
+ * 第三幕 2.2–5.45s 副标题「物理，看见世界的工具。」醒目停留后渐隐；
+ * 第四幕 5.45s 起文字彻底消失，只剩两颗相互吸引环绕的 3D 星球与满天星辰。不悬停时 100% 纯净无字；仅悬停某星时底边浮现单行极简提示。
  * 真实有效势等高线（洛希瓣 8 字形）+ 开普勒绕质心椭圆轨道 + L1 潮汐粒子流；
  * EffectComposer + UnrealBloomPass 温润低辉光（异常安全回退直接渲染）；任意点击/按键跳至双星态；
  * 俯冲淡出底色读 CSS 变量 --bg，零闪白无缝入站。卸载完整 dispose；WebGL 不可用退化静态 SVG。
@@ -388,27 +399,84 @@ export const LagrangePortal3D: React.FC<LagrangePortal3DProps> = ({
       scene.background = new Three.Color(portalBg);
       const camera = new Three.PerspectiveCamera(40, 1, 0.1, 120);
 
-      /* ── 第一幕：深邃微光星空（首帧即现，克制细腻，绝不刺眼） ── */
-      const STAR_N = 900;
+      /* ── 第一幕：天文级深邃繁星天幕（对准相机视锥的银道带 + 全天球星场 + 一等导星） ── */
+      const STAR_N = 9000;
       const starPos = new Float32Array(STAR_N * 3);
       const starSizes = new Float32Array(STAR_N);
       const starPhase = new Float32Array(STAR_N);
       const starCols = new Float32Array(STAR_N * 3);
       const rngStar = mulberry32(23);
-      const warmStar = new Three.Color('#FFF3DC');
-      const coolStar = new Three.Color('#CFE0FF');
+      const warmStar = new Three.Color('#FFF1D4');
+      const pureStar = new Three.Color('#F2F5FA');
+      const coolStar = new Three.Color('#BDD6FF');
+      const amberStar = new Three.Color('#F0CFA0');
       const tmpStar = new Three.Color();
+      // 与相机默认视线 (0, -sin(0.46), -cos(0.46)) 正交的背景基底，确保斜向银道带穿过双星背后
+      const viewF = new Three.Vector3(0, -Math.sin(0.46), -Math.cos(0.46)).normalize();
+      const viewR = new Three.Vector3(1, 0, 0);
+      const viewU = new Three.Vector3().crossVectors(viewR, viewF).normalize();
+      const mwAngle = 0.42; // 约 24° 斜向银道
+      const mwT = viewR.clone().multiplyScalar(Math.cos(mwAngle)).addScaledVector(viewU, Math.sin(mwAngle)).normalize();
+      const mwN = viewR.clone().multiplyScalar(-Math.sin(mwAngle)).addScaledVector(viewU, Math.cos(mwAngle)).normalize();
+      const dir = new Three.Vector3();
       for (let i = 0; i < STAR_N; i++) {
-        const u = rngStar() * 2 - 1;
-        const t = rngStar() * TAU;
-        const s = Math.sqrt(1 - u * u);
-        const r = 46 + rngStar() * 54;
-        starPos[i * 3] = s * Math.cos(t) * r;
-        starPos[i * 3 + 1] = u * r;
-        starPos[i * 3 + 2] = s * Math.sin(t) * r;
-        starSizes[i] = 1.1 + rngStar() * rngStar() * 2.6;
+        let r = 56;
+        let size = 1.8;
+        let bright = 0.72;
+        if (i < 3000) {
+          // 1. 斜向银道星尘带（横贯主视锥后方，自然高低起伏，无人工直线感）
+          const along = (rngStar() * 2 - 1) * 1.15;
+          const across = (rngStar() + rngStar() + rngStar() - 1.5) * 0.19;
+          const wave = Math.sin(along * 2.4) * 0.045;
+          dir.copy(viewF)
+            .addScaledVector(mwT, Math.tan(along * 0.78))
+            .addScaledVector(mwN, across + wave)
+            .normalize();
+          r = 42 + rngStar() * 44;
+          const p = rngStar();
+          size = p > 0.94 ? 2.8 + rngStar() * 1.8 : 1.15 + p * p * 2.0;
+          bright = p > 0.94 ? 0.76 + rngStar() * 0.18 : 0.46 + rngStar() * 0.36;
+        } else if (i < 5400) {
+          // 2. 主视锥宽域星场（确保双星四周星点丰盈、疏密自然、绝不空旷）
+          const ax = (rngStar() * 2 - 1) * 1.05;
+          const ay = (rngStar() * 2 - 1) * 0.72;
+          dir.copy(viewF).addScaledVector(viewR, ax).addScaledVector(viewU, ay).normalize();
+          r = 26 + rngStar() * 58;
+          const p = rngStar();
+          if (p > 0.975) {
+            // 极少数一等导星：锐利高光带微十字星芒
+            size = 4.2 + rngStar() * 2.2;
+            bright = 0.88 + rngStar() * 0.14;
+          } else if (p > 0.86) {
+            // 二至三等星
+            size = 2.5 + rngStar() * 1.6;
+            bright = 0.72 + rngStar() * 0.18;
+          } else {
+            // 四至六等细密繁星
+            size = 1.25 + p * p * 1.8;
+            bright = 0.48 + rngStar() * 0.36;
+          }
+        } else {
+          // 3. 全天球 360° 深空星场（俯冲入站与任意镜头角度均满天星辰）
+          const u = rngStar() * 2 - 1;
+          const t = rngStar() * TAU;
+          const s = Math.sqrt(1 - u * u);
+          dir.set(s * Math.cos(t), u, s * Math.sin(t));
+          r = 34 + rngStar() * 60;
+          const p = rngStar();
+          size = p > 0.93 ? 3.1 + rngStar() * 1.8 : 1.35 + p * p * 2.1;
+          bright = p > 0.93 ? 0.78 + rngStar() * 0.16 : 0.48 + rngStar() * 0.34;
+        }
+        starPos[i * 3] = dir.x * r;
+        starPos[i * 3 + 1] = dir.y * r;
+        starPos[i * 3 + 2] = dir.z * r;
+        starSizes[i] = size;
         starPhase[i] = rngStar() * TAU;
-        tmpStar.copy(warmStar).lerp(coolStar, rngStar()).multiplyScalar(0.45 + rngStar() * 0.4);
+        const temp = rngStar();
+        if (temp < 0.32) tmpStar.copy(warmStar).lerp(pureStar, rngStar());
+        else if (temp < 0.82) tmpStar.copy(pureStar).lerp(coolStar, rngStar());
+        else tmpStar.copy(amberStar).lerp(warmStar, rngStar());
+        tmpStar.multiplyScalar(bright);
         starCols[i * 3] = tmpStar.r;
         starCols[i * 3 + 1] = tmpStar.g;
         starCols[i * 3 + 2] = tmpStar.b;
@@ -421,7 +489,7 @@ export const LagrangePortal3D: React.FC<LagrangePortal3DProps> = ({
       const starMat = new Three.ShaderMaterial({
         uniforms: {
           uTime: { value: 0 },
-          uOpacity: { value: 0.85 },
+          uOpacity: { value: 0.98 },
           uScale: { value: renderer.getPixelRatio() }
         },
         vertexShader: FIELD_VERT,
@@ -794,30 +862,30 @@ export const LagrangePortal3D: React.FC<LagrangePortal3DProps> = ({
         }
       };
 
-      /* ── GSAP 四幕序幕：星空 →「物理」→ 副标题 → 双星（0–4.1s） ── */
+      /* ── GSAP 四幕序幕：星空 →「物理」→ 副标题 → 双星（0–6.5s） ── */
       const ctx: GsapContext = gsap.context(() => undefined, container);
       const tl = gsap.timeline({ onComplete: finishIntro });
       ctx.add(() => {
         const lock = titleLockRef.current;
         const span = lagrangeRef.current;
         const sub = subRef.current;
-        // 第二幕 0.2–1.6s：中央「物理」+ PHYSICS · LAGRANGE 浮现后渐隐
+        // 第二幕 0.2–2.05s：中央「物理」+ PHYSICS · LAGRANGE 浮现停留后渐隐
         if (lock) {
           tl.to(lock, { autoAlpha: 1, duration: 0.7, ease: 'power2.out' }, 0.2);
-          tl.to(lock, { autoAlpha: 0, duration: 0.5, ease: 'power2.inOut' }, 1.1);
+          tl.to(lock, { autoAlpha: 0, duration: 0.55, ease: 'power2.inOut' }, 1.5);
         }
         if (span) tl.to(span, { letterSpacing: '0.42em', textIndent: '0.42em', duration: 0.9, ease: 'power2.out' }, 0.2);
-        // 第三幕 1.7–3.0s：副标题浮现后渐隐
+        // 第三幕 2.2–5.45s：副标题醒目浮现，清晰停留约 1.85s 后从容渐隐
         if (sub) {
-          tl.to(sub, { autoAlpha: 1, duration: 0.6, ease: 'power1.out' }, 1.7);
-          tl.to(sub, { autoAlpha: 0, duration: 0.5, ease: 'power2.inOut' }, 2.5);
+          tl.to(sub, { autoAlpha: 1, duration: 0.75, ease: 'power1.out' }, 2.2);
+          tl.to(sub, { autoAlpha: 0, duration: 0.65, ease: 'power2.inOut' }, 4.8);
         }
-        // 第四幕 3.1s 起：文字彻底消失，双星升亮至纯净终态
-        tl.to(intro, { starOpacity: 1, duration: 0.9, ease: 'power1.out' }, 3.1);
-        tl.to(intro, { starScale: 1, duration: 1.0, ease: 'expo.out' }, 3.1);
-        tl.to(intro, { contourFade: 1, duration: 1.0, ease: 'power1.out' }, 3.2);
+        // 第四幕 5.45s 起：文字彻底消失，双星升亮至纯净终态
+        tl.to(intro, { starOpacity: 1, duration: 0.95, ease: 'power1.out' }, 5.45);
+        tl.to(intro, { starScale: 1, duration: 1.05, ease: 'expo.out' }, 5.45);
+        tl.to(intro, { contourFade: 1, duration: 1.0, ease: 'power1.out' }, 5.55);
         // 全程缓慢推近相机
-        tl.to(cam, { dist: 13.6, duration: 4.1, ease: 'power1.inOut' }, 0);
+        tl.to(cam, { dist: 13.6, duration: 6.5, ease: 'power1.inOut' }, 0);
       });
       if (reduced || skipIntro || visited) {
         tl.progress(1); // 减弱动效 / 二次访问：直接静态双星终帧
@@ -1171,10 +1239,10 @@ export const LagrangePortal3D: React.FC<LagrangePortal3DProps> = ({
     >
       <div ref={mountRef} className="absolute inset-0" />
 
-      {/* 边缘暗角：把注意力收拢到双星系统 */}
+      {/* 边缘暗角：轻度收拢注意力，同时保留四周星辰层次 */}
       <div
         className="pointer-events-none absolute inset-0"
-        style={{ background: 'radial-gradient(ellipse at center, transparent 55%, rgba(5,7,13,0.5) 100%)' }}
+        style={{ background: 'radial-gradient(ellipse at center, transparent 62%, rgba(5,7,13,0.36) 100%)' }}
       />
 
       <p className="sr-only">
@@ -1201,8 +1269,14 @@ export const LagrangePortal3D: React.FC<LagrangePortal3DProps> = ({
         <div className="absolute inset-0 grid place-items-center">
           <div
             ref={subRef}
-            className="px-6 text-center text-[15px] tracking-[0.18em] text-[#A3ABBB]"
-            style={{ opacity: 0, visibility: 'hidden', textShadow: '0 1px 16px rgba(5,7,13,0.9)' }}
+            className="font-song px-6 text-center text-[clamp(24px,3.2vw,44px)] font-normal leading-relaxed text-[#F0ECE2]"
+            style={{
+              opacity: 0,
+              visibility: 'hidden',
+              letterSpacing: '0.24em',
+              textIndent: '0.24em',
+              textShadow: '0 2px 28px rgba(5,7,13,0.92)'
+            }}
           >
             物理，看见世界的工具。
           </div>

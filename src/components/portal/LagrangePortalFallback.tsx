@@ -141,17 +141,24 @@ const CONSTELLATIONS: [number, number][][] = (() => {
   return figs;
 })();
 
-/* 第一幕星空：确定性种子的微光星点（归一化坐标，随 viewBox 映射） */
+/* 第一幕星空：确定性种子的多层次繁星（全域星场 + 斜向银道带） */
 const STARS: { x: number; y: number; r: number; o: number; c: string }[] = (() => {
   const rng = mulberry32(23);
   const arr: { x: number; y: number; r: number; o: number; c: string }[] = [];
-  for (let i = 0; i < 150; i++) {
+  const palette = ['#FFF1D4', '#F2F5FA', '#BDD6FF', '#F0CFA0'];
+  for (let i = 0; i < 560; i++) {
+    const inBand = i < 210;
+    const x = rng();
+    const y = inBand
+      ? Math.max(0.01, Math.min(0.99, 0.74 - x * 0.48 + (rng() + rng() - 1) * 0.14))
+      : rng();
+    const hero = !inBand && rng() > 0.91;
     arr.push({
-      x: rng(),
-      y: rng(),
-      r: 0.5 + rng() * rng() * 1.3,
-      o: 0.16 + rng() * 0.4,
-      c: rng() > 0.5 ? '#FFF3DC' : '#CFE0FF'
+      x,
+      y,
+      r: hero ? 1.65 + rng() * 0.95 : 0.6 + rng() * rng() * 1.35,
+      o: hero ? 0.72 + rng() * 0.22 : 0.3 + rng() * 0.5,
+      c: palette[Math.floor(rng() * palette.length)]
     });
   }
   return arr;
@@ -160,8 +167,8 @@ const STARS: { x: number; y: number; r: number; o: number; c: string }[] = (() =
 /**
  * 低配设备 / WebGL 不可用时的静态 SVG 双星门户（四幕星空版）。
  * 与 3D 版同一套有效势数学：洛希瓣 8 字形 + 开普勒椭圆轨道；
- * 第一幕首帧即微光星空；第二幕 0.2–1.6s「物理」+ PHYSICS · LAGRANGE；第三幕 1.7–3.0s 副标题；
- * 第四幕 3.1s 起只剩双星；不悬停时 100% 纯净无字，
+ * 第一幕首帧即繁星天幕；第二幕 0.2–2.05s「物理」+ PHYSICS · LAGRANGE；第三幕 2.2–5.45s 副标题；
+ * 第四幕 5.45s 起只剩双星；不悬停时 100% 纯净无字，
  * 仅悬停某星时底边浮现单行极简提示；俯冲底色读 --bg 零闪白。零 WebGL、零动画循环。
  */
 export const LagrangePortalFallback: React.FC<LagrangePortalFallbackProps> = ({
@@ -202,7 +209,7 @@ export const LagrangePortalFallback: React.FC<LagrangePortalFallbackProps> = ({
     return () => mq.removeEventListener('change', onChange);
   }, []);
 
-  /* 四幕开场（与 3D 版同节奏）：星空首帧；0.2–1.6「物理」；1.7–3.0 副标题；3.1 起双星浮现 */
+  /* 四幕开场（与 3D 版同节奏）：星空首帧；0.2–2.05「物理」；2.2–5.45 副标题；5.45 起双星浮现 */
   useEffect(() => {
     const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
     if (reduced || skipIntro) {
@@ -212,11 +219,11 @@ export const LagrangePortalFallback: React.FC<LagrangePortalFallbackProps> = ({
     }
     timersRef.current = [
       window.setTimeout(() => setShowTitle(true), 200),
-      window.setTimeout(() => setShowTitle(false), 1100),
-      window.setTimeout(() => setShowSub(true), 1700),
-      window.setTimeout(() => setShowSub(false), 2500),
-      window.setTimeout(() => setShowSystem(true), 3100),
-      window.setTimeout(() => setIntroDone(true), 4100)
+      window.setTimeout(() => setShowTitle(false), 1500),
+      window.setTimeout(() => setShowSub(true), 2200),
+      window.setTimeout(() => setShowSub(false), 4800),
+      window.setTimeout(() => setShowSystem(true), 5450),
+      window.setTimeout(() => setIntroDone(true), 6500)
     ];
     return clearTimers;
   }, [skipIntro, clearTimers]);
@@ -441,7 +448,7 @@ export const LagrangePortalFallback: React.FC<LagrangePortalFallbackProps> = ({
       {/* 边缘暗角 */}
       <div
         className="pointer-events-none absolute inset-0"
-        style={{ background: 'radial-gradient(ellipse at center, transparent 55%, rgba(5,7,13,0.5) 100%)' }}
+        style={{ background: 'radial-gradient(ellipse at center, transparent 62%, rgba(5,7,13,0.36) 100%)' }}
       />
 
       <p className="sr-only">
@@ -466,8 +473,14 @@ export const LagrangePortalFallback: React.FC<LagrangePortalFallbackProps> = ({
         </div>
         <div className="absolute inset-0 grid place-items-center">
           <div
-            className="px-6 text-center text-[15px] tracking-[0.18em] text-[#A3ABBB]"
-            style={{ opacity: showSub ? 1 : 0, transition: 'opacity 500ms cubic-bezier(0.23,1,0.32,1)', textShadow: '0 1px 16px rgba(5,7,13,0.9)' }}
+            className="font-song px-6 text-center text-[clamp(24px,3.2vw,44px)] font-normal leading-relaxed text-[#F0ECE2]"
+            style={{
+              opacity: showSub ? 1 : 0,
+              letterSpacing: '0.24em',
+              textIndent: '0.24em',
+              transition: 'opacity 650ms cubic-bezier(0.23,1,0.32,1)',
+              textShadow: '0 2px 28px rgba(5,7,13,0.92)'
+            }}
           >
             物理，看见世界的工具。
           </div>
