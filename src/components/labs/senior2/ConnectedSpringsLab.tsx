@@ -184,52 +184,71 @@ export const ConnectedSpringsLab: FC<LabRuntimeProps> = ({
 
       const ceilingY = padT + 10;
       const avail = Math.max(48, contentBottom - ceilingY);
-      const sc = clamp(avail / 260, 0.55, 1);
+      const sc = clamp(avail / 270, 0.55, 1);
 
-      const springLen = clamp(
-        30 * sc + Math.sqrt(Math.max(extPre, 0)) * 40 * sc,
-        24 * sc,
-        92 * sc
-      );
+      /* 真实物理几何：自然长 L₀ + 平衡伸长 x₀ = Fsp/k；轻绳长度严格恒定不可伸长 */
+      const naturalSpringLen = 26 * sc;
+      const extPx = clamp(extPre * 52 * sc, 12 * sc, 54 * sc);
+      const eqSpringLen = naturalSpringLen + extPx;
       const blockW = (compact ? 40 : 50) * clamp(sc, 0.78, 1);
-      const blockH = (compact ? 24 : 32) * clamp(sc, 0.78, 1);
-      const stringLen = 52 * sc;
+      const blockH = (compact ? 24 : 30) * clamp(sc, 0.78, 1);
+      const stringLen = 46 * sc;
 
-      /* 演示播放时：cut=0 在 0.75s 自动剪断轻绳并展示 m₁ 向上回弹 + m₂ 自由下落；cut=1/2 立即演示剪断后真实运动 */
+      /* 严格尊重用户所选 cut 模式：
+       * cut=0 未剪：静止平衡，演示时整体作微幅耦合简谐振动（弹簧伸缩，轻绳严格定长不断）
+       * cut=1 剪轻绳：轻绳从中点真实剪断，两截固定长度随 m₁/m₂ 各自运动，m₁ 向上回弹简谐振动，m₂ 自由落体
+       * cut=2 剪弹簧：弹簧从中点真实剪断，上下两半瞬间缩回自然长 L₀/2，m₁+m₂ 失重共同自由落体（轻绳松弛不拉长）
+       */
       const cyc = elapsedRef.current % 4.5;
-      const autoCutAt = cut === 0 ? 0.75 : 0.25;
-      const playingCut = isPlaying && cyc >= autoCutAt;
-      const effCut = cut !== 0 ? cut : playingCut ? 1 : 0;
-      const tau = playingCut ? Math.min(cyc - autoCutAt, 2.2) : 0;
+      const cutMoment = 0.25;
+      const isCutNow = cut !== 0 && (!isPlaying || cyc >= cutMoment);
+      const tau = isPlaying && cut !== 0 && cyc >= cutMoment ? cyc - cutMoment : 0;
 
-      const Fsp = effCut === 2 ? 0 : FspPre;
-      const T = effCut === 0 ? TPre : 0;
-      const a1Up = effCut === 0 ? 0 : effCut === 1 ? FspPre / m1 - g : -g;
-      const a2Up = effCut === 0 ? 0 : -g;
+      const Fsp = isCutNow && cut === 2 ? 0 : FspPre;
+      const T = isCutNow ? 0 : TPre;
+      const a1Up = !isCutNow ? 0 : cut === 1 ? FspPre / m1 - g : -g;
+      const a2Up = !isCutNow ? 0 : -g;
+
+      const eqBlock1Top = ceilingY + eqSpringLen;
+      const eqBlock2Top = eqBlock1Top + blockH + stringLen;
+      const maxFall2 = Math.max(8, contentBottom - (eqBlock2Top + blockH) - 4);
+      const maxFall1 = Math.max(8, contentBottom - (eqBlock1Top + blockH + stringLen + blockH) - 4);
 
       let dy1 = 0;
       let dy2 = 0;
-      if (tau > 0) {
-        if (effCut === 1) {
-          // 剪轻绳：弹簧弹力不突变 → m₁ 向上做简谐回弹，m₂ 立即自由落体向下
-          const omega = Math.sqrt(k / Math.max(m1, 0.2)) * 0.42;
-          const recoilAmp = Math.min(springLen * 0.42, (m2 / (m1 + m2)) * 42 * sc);
-          dy1 = -recoilAmp * (1 - Math.cos(Math.min(omega * tau, Math.PI * 2.5))) * Math.exp(-tau * 0.45);
-          dy2 = Math.min(contentBottom - (ceilingY + springLen + blockH + stringLen + blockH) - 4, 52 * sc * tau * tau);
-        } else if (effCut === 2) {
-          // 剪弹簧：弹簧力骤零，两物块一起以 g 向下自由落体
-          const fall = Math.min(contentBottom - (ceilingY + springLen + blockH + stringLen + blockH) - 4, 42 * sc * tau * tau);
+      if (isPlaying) {
+        if (cut === 0) {
+          // 未剪断：从弹簧自然长 L₀ 挂重物释放，经阻尼伸长至平衡位置 L₀ + x₀；dy1 === dy2 严格保持轻绳定长不可伸长
+          const wSys = clamp(Math.sqrt(k / Math.max(m1 + m2, 0.5)) * 0.55, 2.8, 7.2);
+          const settle = Math.exp(-cyc * 1.15) * Math.cos(wSys * cyc);
+          const dy = -extPx * settle;
+          dy1 = clamp(dy, -(eqSpringLen - naturalSpringLen * 0.55), maxFall2);
+          dy2 = dy1;
+        } else if (cut === 1 && tau > 0) {
+          // 剪轻绳：m₁ 绕新平衡位置 L₀ + m₁g/k 向上简谐回弹，m₂ 自由落体向下
+          const w1 = clamp(Math.sqrt(k / Math.max(m1, 0.2)) * 0.55, 3.0, 9.0);
+          const newEqShift = extPx * (m2 / (m1 + m2));
+          const maxUp = Math.max(8 * sc, eqSpringLen - naturalSpringLen * 0.42);
+          const amp1 = Math.min(newEqShift, maxUp * 0.5);
+          const rawDy1 = -amp1 * (1 - Math.cos(w1 * tau) * Math.exp(-tau * 0.28));
+          dy1 = clamp(rawDy1, -maxUp, maxFall1 * 0.5);
+          // m₂ 匀加速自由下落，触底即停
+          dy2 = Math.min(maxFall2, 68 * sc * tau * tau);
+        } else if (cut === 2 && tau > 0) {
+          // 剪弹簧：弹簧弹力与绳拉力同时消失，m₁ 与 m₂ 以相同重力加速度 g 一起自由落体
+          const fall = Math.min(maxFall1, 68 * sc * tau * tau);
           dy1 = fall;
           dy2 = fall;
         }
       }
 
-      const block1Top = ceilingY + springLen + dy1;
+      const block1Top = eqBlock1Top + dy1;
       const block1CY = block1Top + blockH / 2;
       const block1Bottom = block1Top + blockH;
-      const block2Top = ceilingY + springLen + blockH + stringLen + dy2;
+      const block2Top = eqBlock2Top + dy2;
       const block2CY = block2Top + blockH / 2;
-      const midString = ceilingY + springLen + blockH + stringLen / 2;
+      const midStringEq = eqBlock1Top + blockH + stringLen / 2;
+      const midStringCur = (block1Bottom + block2Top) / 2;
 
       const pulse = 0.5 + 0.5 * Math.sin(elapsedRef.current * 5.2);
 
@@ -240,6 +259,16 @@ export const ConnectedSpringsLab: FC<LabRuntimeProps> = ({
       const xG = cx - blockW / 2 - 15 * sc;
       const xF = cx + blockW / 2 + 17 * sc;
       const xA = cx + blockW / 2 + (compact ? 46 : 60) * sc;
+
+      /* ---------- 地板参考线（明确下落终点） ---------- */
+      ctx.save();
+      ctx.strokeStyle = dark ? 'rgba(203,213,225,0.16)' : 'rgba(63,61,56,0.14)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(padL, contentBottom);
+      ctx.lineTo(diagramRight, contentBottom);
+      ctx.stroke();
+      ctx.restore();
 
       /* ---------- 天花板 ---------- */
       ctx.save();
@@ -260,56 +289,96 @@ export const ConnectedSpringsLab: FC<LabRuntimeProps> = ({
       ctx.stroke();
       ctx.restore();
 
-      /* ---------- 弹簧 ---------- */
+      /* ---------- 自然长 L₀ 参考刻度 ---------- */
+      const l0Y = ceilingY + naturalSpringLen;
+      ctx.save();
+      ctx.setLineDash([3, 3]);
+      ctx.strokeStyle = dark ? 'rgba(203,213,225,0.28)' : 'rgba(63,61,56,0.24)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(cx - 26 * sc, l0Y);
+      ctx.lineTo(cx - 10 * sc, l0Y);
+      ctx.stroke();
+      ctx.restore();
+      drawLabel('L₀', cx - 29 * sc, l0Y, cNeutral, false, 'right', compact ? 11.5 : 12, true);
+
+      /* ---------- 弹簧（未剪连至 m₁；剪弹簧后上下两半迅速缩回各自自然长 L₀/2，绝不拉伸） ---------- */
       const springHi = hi('Fsp');
-      const drawZig = (yA: number, yB: number) => {
+      const drawZig = (yA: number, yB: number, coils = 9) => {
         if (yB - yA < 2) return;
-        const n = 9;
+        const lead = Math.min(4 * sc, (yB - yA) * 0.15);
+        const start = yA + lead;
+        const end = yB - lead;
         ctx.beginPath();
         ctx.moveTo(cx, yA);
-        for (let i = 1; i < n; i++) {
-          const yy = yA + ((yB - yA) * i) / n;
-          const xx = cx + (i % 2 === 0 ? -1 : 1) * 8 * sc;
+        ctx.lineTo(cx, start);
+        for (let i = 1; i < coils; i++) {
+          const yy = start + ((end - start) * i) / coils;
+          const xx = cx + (i % 2 === 0 ? -1 : 1) * 7.5 * sc;
           ctx.lineTo(xx, yy);
         }
+        ctx.lineTo(cx, end);
         ctx.lineTo(cx, yB);
         ctx.stroke();
       };
       ctx.save();
-      ctx.strokeStyle = cNeutral;
-      ctx.lineWidth = springHi ? 2.8 : 1.7;
+      ctx.strokeStyle = springHi ? cForce : cNeutral;
+      ctx.lineWidth = springHi ? 2.6 : 1.7;
       ctx.lineJoin = 'round';
-      if (dark) {
-        ctx.shadowColor = springHi ? cForce : cKin;
-        ctx.shadowBlur = springHi ? 12 : 8;
+      ctx.lineCap = 'round';
+      if (dark && springHi) {
+        ctx.shadowColor = cForce;
+        ctx.shadowBlur = 10;
       }
-      if (effCut === 2) {
-        const span = Math.max(18, block1Top - ceilingY);
-        drawZig(ceilingY, ceilingY + span * 0.28);
-        drawZig(block1Top - span * 0.28, block1Top);
+      if (isCutNow && cut === 2) {
+        // 剪断弹簧后，上下两半各自在 ~0.12s 内弹回固定自然半长 L₀/2（附加微小余振）
+        const halfNat = naturalSpringLen * 0.48;
+        const relax = isPlaying ? 1 - Math.exp(-tau / 0.055) : 1;
+        const tremor = isPlaying ? Math.sin(tau * 34) * Math.exp(-tau * 7) * 2.2 * sc : 0;
+        const halfLen = Math.max(8 * sc, halfNat + (eqSpringLen * 0.46 - halfNat) * (1 - relax) + tremor);
+        // 上半段固定挂在天花板下，永不随 m₁ 下拉
+        drawZig(ceilingY, ceilingY + halfLen, 5);
+        // 下半段固定在 m₁ 顶部，随 m₁ 一起自由落体
+        drawZig(Math.max(ceilingY + halfLen + 4 * sc, block1Top - halfLen), block1Top, 5);
       } else {
-        drawZig(ceilingY, block1Top);
+        drawZig(ceilingY, block1Top, 10);
       }
       ctx.restore();
 
-      /* ---------- 轻绳 ---------- */
+      /* ---------- 轻绳（严格不可伸长：未剪时长度恒为 stringLen；剪轻绳后两截固定长度随各自物块脱离） ---------- */
       const stringHi = hi('T');
       ctx.save();
-      ctx.strokeStyle = cNeutral;
-      ctx.lineWidth = stringHi ? 2.6 : 1.6;
-      if (dark) {
-        ctx.shadowColor = stringHi ? cForce : cNeutral;
-        ctx.shadowBlur = stringHi ? 12 : 8;
+      ctx.strokeStyle = stringHi ? cForce : cNeutral;
+      ctx.lineWidth = stringHi ? 2.5 : 1.6;
+      ctx.lineCap = 'round';
+      if (dark && stringHi) {
+        ctx.shadowColor = cForce;
+        ctx.shadowBlur = 10;
       }
-      if (effCut === 1) {
-        const gapHalf = 11 * sc;
+      if (isCutNow && cut === 1) {
+        // 剪断轻绳：上截固定长度挂在 m₁ 底部随 m₁ 上升，下截固定长度随 m₂ 下落，中间断口自然拉开
+        const stubLen = stringLen * 0.34;
+        const sway = isPlaying ? Math.sin(tau * 9.5) * 3.5 * sc * Math.exp(-tau * 0.4) : 1.8 * sc;
+        // 上截轻绳（随 m₁ 回弹微摆）
         ctx.beginPath();
         ctx.moveTo(cx, block1Bottom);
-        ctx.lineTo(cx, Math.max(block1Bottom + 4, midString - gapHalf));
-        ctx.moveTo(cx, Math.min(block2Top - 4, midString + gapHalf));
-        ctx.lineTo(cx, block2Top);
+        ctx.quadraticCurveTo(cx + sway * 0.7, block1Bottom + stubLen * 0.55, cx + sway, block1Bottom + stubLen);
+        ctx.stroke();
+        // 下截轻绳（随 m₂ 自由下落微飘）
+        const lowerTopY = Math.max(block1Bottom + stubLen + 6 * sc, block2Top - stubLen);
+        ctx.beginPath();
+        ctx.moveTo(cx, block2Top);
+        ctx.quadraticCurveTo(cx - sway * 0.6, (block2Top + lowerTopY) / 2, cx - sway * 0.9, lowerTopY);
+        ctx.stroke();
+      } else if (isCutNow && cut === 2) {
+        // 剪断弹簧后两物块共同失重下落：轻绳保持原长但拉力为 0（略显松弛微弯）
+        const slack = isPlaying ? Math.min(3.8 * sc, tau * 12 * sc) : 2.5 * sc;
+        ctx.beginPath();
+        ctx.moveTo(cx, block1Bottom);
+        ctx.quadraticCurveTo(cx + slack, midStringCur, cx, block2Top);
         ctx.stroke();
       } else {
+        // 未剪断：绷直且长度严格恒定
         ctx.beginPath();
         ctx.moveTo(cx, block1Bottom);
         ctx.lineTo(cx, block2Top);
@@ -317,45 +386,29 @@ export const ConnectedSpringsLab: FC<LabRuntimeProps> = ({
       }
       ctx.restore();
 
-      /* ---------- 剪断标记 ---------- */
-      if (effCut !== 0) {
-        const breakY = effCut === 1 ? midString : (ceilingY + block1Top) / 2;
-        {
-          /* 脉冲环残影（深浅双底均可见） */
-          for (let k = 1; k <= 3; k++) {
-            const echoPulse = 0.5 + 0.5 * Math.sin(elapsedRef.current * 5.2 - k * 0.55);
-            ctx.save();
-            ctx.globalAlpha = 0.22 - k * 0.05;
-            ctx.strokeStyle = cForce;
-            ctx.lineWidth = 1.2;
-            ctx.beginPath();
-            ctx.arc(cx, breakY, (10 + 5 * echoPulse + k * 3) * sc, 0, Math.PI * 2);
-            ctx.stroke();
-            ctx.restore();
-          }
+      /* ---------- 剪断标记（仅在剪断发生瞬间或静止 t=0⁺ 展示，播放脱离后渐淡免遮挡） ---------- */
+      if (isCutNow) {
+        const breakY = cut === 1 ? midStringEq : ceilingY + eqSpringLen * 0.5;
+        const markAlpha = isPlaying ? clamp(1 - tau / 0.85, 0, 1) : 1;
+        if (markAlpha > 0.04) {
+          ctx.save();
+          ctx.strokeStyle = cForce;
+          ctx.globalAlpha = (0.45 + 0.35 * pulse) * markAlpha;
+          ctx.lineWidth = 1.8;
+          ctx.beginPath();
+          ctx.arc(cx, breakY, (9 + 4 * pulse) * sc, 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.globalAlpha = markAlpha;
+          ctx.lineWidth = 1.8;
+          ctx.beginPath();
+          ctx.moveTo(cx - 5.5 * sc, breakY - 6 * sc);
+          ctx.lineTo(cx + 5.5 * sc, breakY + 6 * sc);
+          ctx.moveTo(cx + 5.5 * sc, breakY - 6 * sc);
+          ctx.lineTo(cx - 5.5 * sc, breakY + 6 * sc);
+          ctx.stroke();
+          drawLabel('剪断', cx + 13 * sc, breakY - 11 * sc, cForce, true, 'left', compact ? 11.5 : 12);
+          ctx.restore();
         }
-        ctx.save();
-        ctx.strokeStyle = cForce;
-        ctx.fillStyle = cForce;
-        ctx.globalAlpha = 0.45 + 0.4 * pulse;
-        ctx.lineWidth = 2;
-        if (dark) {
-          ctx.shadowColor = cForce;
-          ctx.shadowBlur = 10;
-        }
-        ctx.beginPath();
-        ctx.arc(cx, breakY, (10 + 5 * pulse) * sc, 0, Math.PI * 2);
-        ctx.stroke();
-        ctx.globalAlpha = 1;
-        ctx.lineWidth = 1.8;
-        ctx.beginPath();
-        ctx.moveTo(cx - 6 * sc, breakY - 7 * sc);
-        ctx.lineTo(cx + 6 * sc, breakY + 7 * sc);
-        ctx.moveTo(cx + 6 * sc, breakY - 7 * sc);
-        ctx.lineTo(cx - 6 * sc, breakY + 7 * sc);
-        ctx.stroke();
-        drawLabel('剪断', cx + 14 * sc, breakY - 12 * sc, cForce, true, 'left', compact ? 11.5 : 12);
-        ctx.restore();
       }
 
       /* ---------- 物块 ---------- */
@@ -477,9 +530,9 @@ export const ConnectedSpringsLab: FC<LabRuntimeProps> = ({
         arrow(xF, block1Bottom, xF, block1Bottom + tLen, cForce, stringHi ? 3 : 1.9, 6);
         arrow(xF, block2Top, xF, block2Top - tLen, cForce, stringHi ? 3 : 1.9, 6);
         ctx.restore();
-        drawLabel('T', xF + 8, midString, cForce, stringHi, 'left', compact ? 11.5 : 12, true);
+        drawLabel('T', xF + 8, midStringCur, cForce, stringHi, 'left', compact ? 11.5 : 12, true);
       } else {
-        drawLabel('T=0', xF + 8, midString, cForce, stringHi, 'left', compact ? 11.5 : 12, true);
+        drawLabel('T=0', xF + 8, midStringCur, cForce, stringHi, 'left', compact ? 11.5 : 12, true);
       }
 
       /* ---------- 瞬时加速度矢量 ---------- */
@@ -623,8 +676,8 @@ export const ConnectedSpringsLab: FC<LabRuntimeProps> = ({
         y: block1Top - Math.max(fspLen, 10) * 0.5,
         r: 24
       });
-      hitsRef.current.push({ sym: 'T', x: cx, y: midString, r: 22 });
-      hitsRef.current.push({ sym: 'T', x: xF, y: midString, r: 18 });
+      hitsRef.current.push({ sym: 'T', x: cx, y: midStringCur, r: 22 });
+      hitsRef.current.push({ sym: 'T', x: xF, y: midStringCur, r: 18 });
       hitsRef.current.push({
         sym: 'G1',
         x: xG,

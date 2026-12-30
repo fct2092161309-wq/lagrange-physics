@@ -257,7 +257,7 @@ export const VerticalCircleLab: FC<LabRuntimeProps> = ({
           T: 0,
           Fn: 0,
           onTrack: false,
-          visible: false,
+          visible: true,
           dir: 1
         };
       }
@@ -506,49 +506,69 @@ export const VerticalCircleLab: FC<LabRuntimeProps> = ({
         }
       }
 
-      /* 轨道约束（轻绳 / 轻杆） */
-      if (st.visible && st.onTrack) {
-        ctx.save();
-        ctx.strokeStyle = cNeutral;
-        ctx.globalAlpha = mode === 0 ? 0.75 : 0.9;
-        ctx.lineWidth = mode === 0 ? 1.5 : 4;
-        ctx.lineCap = 'round';
-        ctx.beginPath();
-        ctx.moveTo(cx, cy);
-        ctx.lineTo(sx, sy);
-        ctx.stroke();
-        ctx.restore();
+      /* 轨道约束（轻绳 / 轻杆；轻绳脱轨失张力后真实松弛下垂，绝不消失或拉长） */
+      if (st.visible) {
+        if (st.onTrack) {
+          ctx.save();
+          ctx.strokeStyle = cNeutral;
+          ctx.globalAlpha = mode === 0 ? 0.78 : 0.9;
+          ctx.lineWidth = mode === 0 ? 1.6 : 4;
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.moveTo(cx, cy);
+          ctx.lineTo(sx, sy);
+          ctx.stroke();
+          ctx.restore();
+        } else if (mode === 0) {
+          const dist = Math.hypot(sx - cx, sy - cy);
+          const slack = Math.max(0, rPx - dist);
+          const sag = Math.min(rPx * 0.55, Math.sqrt(slack * rPx) * 0.75 + 6);
+          const midX = (cx + sx) / 2;
+          const midY = (cy + sy) / 2 + sag;
+          ctx.save();
+          ctx.strokeStyle = cNeutral;
+          ctx.globalAlpha = 0.6;
+          ctx.lineWidth = 1.5;
+          ctx.lineCap = 'round';
+          ctx.beginPath();
+          ctx.moveTo(cx, cy);
+          ctx.quadraticCurveTo(midX, midY, sx, sy);
+          ctx.stroke();
+          ctx.restore();
+        }
       }
 
-      /* 半径 R 虚线（圆心到小球） */
+      /* 半径 R 虚线（仅在圆周轨道上且到圆心距离为 R 时标注） */
       const rHi = hi('R');
       const rDirX = sx - cx;
       const rDirY = sy - cy;
       const rMidX = cx + rDirX * 0.55;
       const rMidY = cy + rDirY * 0.55;
-      ctx.save();
-      if (dark && rHi) {
-        ctx.shadowColor = cField;
-        ctx.shadowBlur = 9;
+      if (st.onTrack) {
+        ctx.save();
+        if (dark && rHi) {
+          ctx.shadowColor = cField;
+          ctx.shadowBlur = 9;
+        }
+        ctx.setLineDash([4, 4]);
+        ctx.strokeStyle = cField;
+        ctx.lineWidth = rHi ? 2.6 : 1.3;
+        ctx.beginPath();
+        ctx.moveTo(cx, cy);
+        ctx.lineTo(sx, sy);
+        ctx.stroke();
+        ctx.restore();
+        const perpX = -(rDirY / Math.max(Math.hypot(rDirX, rDirY), 1e-6));
+        const perpY = rDirX / Math.max(Math.hypot(rDirX, rDirY), 1e-6);
+        label(
+          'R',
+          rMidX + perpX * (compact ? 12 : 15),
+          rMidY + perpY * (compact ? 12 : 15),
+          cField,
+          rHi
+        );
+        hitsRef.current.push({ sym: 'R', x: rMidX, y: rMidY, r: 24 });
       }
-      ctx.setLineDash([4, 4]);
-      ctx.strokeStyle = cField;
-      ctx.lineWidth = rHi ? 2.6 : 1.3;
-      ctx.beginPath();
-      ctx.moveTo(cx, cy);
-      ctx.lineTo(sx, sy);
-      ctx.stroke();
-      ctx.restore();
-      const perpX = -(rDirY / Math.max(Math.hypot(rDirX, rDirY), 1e-6));
-      const perpY = rDirX / Math.max(Math.hypot(rDirX, rDirY), 1e-6);
-      label(
-        'R',
-        rMidX + perpX * (compact ? 12 : 15),
-        rMidY + perpY * (compact ? 12 : 15),
-        cField,
-        rHi
-      );
-      hitsRef.current.push({ sym: 'R', x: rMidX, y: rMidY, r: 24 });
 
       /* 矢量绘制 */
       const G = m * g;

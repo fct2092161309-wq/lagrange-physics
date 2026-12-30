@@ -297,20 +297,21 @@ export const PulleyLeverLab: FC<LabRuntimeProps> = ({
 
       const my0 = plotBottom - 14 - (compact ? 46 : 58);
       const maxLift = Math.max(
-        compact ? 26 : 34,
+        compact ? 22 : 28,
         my0 - (yC + (compact ? 64 : 82))
       );
-      const liftPx = clamp(h * (compact ? 56 : 78), compact ? 26 : 34, maxLift);
-      const frac = 0.5 - 0.5 * Math.cos(elapsedRef.current * 1.5);
-      const rise = frac * liftPx;
-      const my = my0 - rise;
-
       const fx = xs[n - 1] + rFix;
       const fy = yC + rFix + (compact ? 5 : 7);
       const freeX = fx + rFix;
-      const freeStart = fy + (compact ? 30 : 42);
-      const freeMax = Math.max(0, plotBottom - (compact ? 34 : 44) - freeStart);
-      const visualPull = Math.min(frac * liftPx * Math.min(n, 1.8), freeMax);
+      const freeStart = fy + (compact ? 18 : 24);
+      const freeMax = Math.max(16, plotBottom - (compact ? 28 : 36) - freeStart);
+      /* 严格遵守绳长守恒 s = n·h：重物上升 rise，自由端精确下拉 n·rise */
+      const liftCap = Math.min(maxLift, freeMax / Math.max(1, n));
+      const liftPx = clamp(h * (compact ? 36 : 48), Math.min(12, liftCap), liftCap);
+      const frac = 0.5 - 0.5 * Math.cos(elapsedRef.current * 1.5);
+      const rise = frac * liftPx;
+      const my = my0 - rise;
+      const visualPull = rise * n;
       const yFree = freeStart + visualPull;
 
       const ceilingX0 = Math.max(HUD_MARGIN + 8, mx - blockW / 2 - (compact ? 22 : 34));
@@ -419,21 +420,50 @@ export const PulleyLeverLab: FC<LabRuntimeProps> = ({
       ctx.fill();
       ctx.restore();
 
-      /* 绳子：n 段承担动滑轮，最右段绕过定滑轮后自由端向下拉 */
+      /* 上方定滑轮组支架（当 n >= 2 时展示与动滑轮配对的定滑轮横架） */
+      if (n >= 2) {
+        const topBoxL = xs[0] - 8;
+        const topBoxR = fx + rFix * 0.4;
+        const topBoxY = fy - rFix * 0.7;
+        const topBoxH = rFix * 1.4;
+        ctx.save();
+        ctx.fillStyle = hexToRgba(cNeutral, 0.08);
+        ctx.strokeStyle = cNeutral;
+        ctx.lineWidth = 1.4;
+        ctx.beginPath();
+        ctx.rect(topBoxL, topBoxY, Math.max(16, topBoxR - topBoxL), topBoxH);
+        ctx.fill();
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.moveTo((topBoxL + topBoxR) / 2, yC);
+        ctx.lineTo((topBoxL + topBoxR) / 2, topBoxY);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      /* 绳子：n 段承重绳在定/动滑轮组间往复绕行，最右段绕过定滑轮后自由端以精确 s=n·h 向下拉 */
       ctx.save();
       ctx.strokeStyle = ropeColor;
       ctx.lineWidth = nHi ? 2.6 : 2;
       ctx.lineCap = 'round';
       ctx.lineJoin = 'round';
-      if (dark) {
+      if (dark && nHi) {
         ctx.shadowColor = ropeColor;
-        ctx.shadowBlur = nHi ? 10 : 8;
+        ctx.shadowBlur = 10;
       }
       for (let i = 0; i < n - 1; i++) {
         ctx.beginPath();
-        ctx.moveTo(xs[i], yC);
+        ctx.moveTo(xs[i], fy);
         ctx.lineTo(xs[i], my - blockH / 2);
         ctx.stroke();
+        // 顶部定滑轮绕绳小圆弧
+        if (i > 0 && i % 2 === 1) {
+          const midX = (xs[i - 1] + xs[i]) / 2;
+          const rad = (xs[i] - xs[i - 1]) / 2;
+          ctx.beginPath();
+          ctx.arc(midX, fy, rad, Math.PI, Math.PI * 2, false);
+          ctx.stroke();
+        }
       }
       ctx.beginPath();
       ctx.moveTo(xs[n - 1], my - blockH / 2);

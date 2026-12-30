@@ -292,7 +292,7 @@ export const InclinedPlaneLab: FC<LabRuntimeProps> = ({
         r: 24
       });
 
-      /* 滑块位置（未自锁时沿斜面下滑动画） */
+      /* 滑块位置（未自锁时从静止沿斜面匀加速下滑 s ∝ ½at²） */
       const sMax = 0.66;
       const sMin = 0.14;
       const period = 2.8;
@@ -302,7 +302,7 @@ export const InclinedPlaneLab: FC<LabRuntimeProps> = ({
       const inMotion = !locked && phase < activeSpan;
       if (!locked) {
         const prog = Math.min(1, phase / activeSpan);
-        s = sMax - prog * (sMax - sMin);
+        s = sMax - prog * prog * (sMax - sMin);
       }
       const slopeX = Bx + s * (Cx - Bx);
       const slopeY = groundY + s * (Cy - groundY);
@@ -321,8 +321,10 @@ export const InclinedPlaneLab: FC<LabRuntimeProps> = ({
           const t0 = Math.max(0, phase - k * step);
           const t1 = Math.min(activeSpan, phase - (k - 1) * step);
           if (t1 <= t0) continue;
-          const s0 = sMax - (t0 / activeSpan) * (sMax - sMin);
-          const s1 = sMax - (t1 / activeSpan) * (sMax - sMin);
+          const p0 = t0 / activeSpan;
+          const p1 = t1 / activeSpan;
+          const s0 = sMax - p0 * p0 * (sMax - sMin);
+          const s1 = sMax - p1 * p1 * (sMax - sMin);
           const x0 = Bx + s0 * (Cx - Bx);
           const y0 = groundY + s0 * (Cy - groundY);
           const x1 = Bx + s1 * (Cx - Bx);
