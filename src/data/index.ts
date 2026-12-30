@@ -6,6 +6,8 @@ import { SENIOR3A_ATOMS } from './atoms-senior3a';
 import { SENIOR3B_ATOMS } from './atoms-senior3b';
 import { JUNIOR_ATOMS } from './atoms-junior';
 import { JUNIOR2_ATOMS } from './atoms-junior2';
+import { EXP_JUNIOR_ATOMS } from './atoms-exp-junior';
+import { EXP_SENIOR_ATOMS } from './atoms-exp-senior';
 import { FIGURES } from './figures';
 
 export { DOMAIN_LANES, ERAS } from './lanes';
@@ -19,13 +21,16 @@ export { SENIOR3A_ATOMS } from './atoms-senior3a';
 export { SENIOR3B_ATOMS } from './atoms-senior3b';
 export { JUNIOR_ATOMS } from './atoms-junior';
 export { JUNIOR2_ATOMS } from './atoms-junior2';
+export { EXP_JUNIOR_ATOMS } from './atoms-exp-junior';
+export { EXP_SENIOR_ATOMS } from './atoms-exp-senior';
 
 /**
- * 全站统一 42 个「知识原子」总表：
+ * 全站统一 56 个「知识原子」总表：
  * - 3 个跨双宇宙标杆竖切原子（平抛引力、简谐单摆、单杆电磁感应）
  * - 6 个星球 A 高阶 3D / 变分 / 量子原子
- * - 21 个中国全版本高中高频压轴模型原子（+3 竖切共 24 个高中模型）
+ * - 21 个中国全版本高中高频压轴模型原子（+3 竖切共 24 个高中经典模型）
  * - 12 个中国全版本初中高频重难点模型原子
+ * - 14 个初高中课本必做学生实验原子（初中 6 + 高中 8）
  */
 export const ATOMS: KnowledgeAtom[] = [
   ...VERTICAL_ATOMS,
@@ -34,7 +39,9 @@ export const ATOMS: KnowledgeAtom[] = [
   ...SENIOR3A_ATOMS,
   ...SENIOR3B_ATOMS,
   ...JUNIOR_ATOMS,
-  ...JUNIOR2_ATOMS
+  ...JUNIOR2_ATOMS,
+  ...EXP_JUNIOR_ATOMS,
+  ...EXP_SENIOR_ATOMS
 ];
 
 export function getAtomById(id: string | null | undefined): KnowledgeAtom | undefined {

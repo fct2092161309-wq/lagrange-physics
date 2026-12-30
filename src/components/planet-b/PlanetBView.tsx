@@ -31,9 +31,10 @@ const TABS: { id: TabId; label: string }[] = [
 ];
 
 /* ────────────────────────────────────────────────
- * 20 模型目录抽屉：初中 6 大 / 高中 14 大，显当前教材收录状态点
+ * 应试模型与课本必做实验目录抽屉：支持全部 / 经典模型 / 课本实验切换，显当前教材收录状态点
  * ──────────────────────────────────────────────── */
 const B_MODELS = getPlanetBAtoms();
+type CatalogFilter = 'all' | 'models' | 'experiments';
 
 const ModelCatalogDrawer: React.FC<{
   open: boolean;
@@ -44,6 +45,7 @@ const ModelCatalogDrawer: React.FC<{
 }> = ({ open, currentId, version, onClose, onGo }) => {
   const panelRef = useRef<HTMLDivElement | null>(null);
   const closeRef = useRef<HTMLButtonElement | null>(null);
+  const [catFilter, setCatFilter] = useState<CatalogFilter>('all');
   const versionLabel = version === 'all' ? '全版本并集' : TEXTBOOK_VERSION_MAP[version].shortLabel;
 
   useEffect(() => {
@@ -76,10 +78,40 @@ const ModelCatalogDrawer: React.FC<{
     }
   };
 
-  const groups: { label: string; stage: 'junior' | 'senior' }[] = [
-    { label: `初中 ${B_MODELS.filter((a) => a.planetB?.stage === 'junior').length} 大`, stage: 'junior' },
-    { label: `高中 ${B_MODELS.filter((a) => a.planetB?.stage === 'senior').length} 大`, stage: 'senior' }
+  const allGroups: { key: string; label: string; items: KnowledgeAtom[]; isExp: boolean }[] = [
+    {
+      key: 'junior-exp',
+      label: '初中课本必做实验',
+      items: B_MODELS.filter((a) => a.planetB?.stage === 'junior' && a.planetB?.isExperiment),
+      isExp: true
+    },
+    {
+      key: 'senior-exp',
+      label: '高中课本必做实验',
+      items: B_MODELS.filter((a) => a.planetB?.stage === 'senior' && a.planetB?.isExperiment),
+      isExp: true
+    },
+    {
+      key: 'junior-model',
+      label: '初中经典模型',
+      items: B_MODELS.filter((a) => a.planetB?.stage === 'junior' && !a.planetB?.isExperiment),
+      isExp: false
+    },
+    {
+      key: 'senior-model',
+      label: '高中压轴模型',
+      items: B_MODELS.filter((a) => a.planetB?.stage === 'senior' && !a.planetB?.isExperiment),
+      isExp: false
+    }
   ];
+  const visibleGroups = allGroups.filter((g) => {
+    if (g.items.length === 0) return false;
+    if (catFilter === 'experiments') return g.isExp;
+    if (catFilter === 'models') return !g.isExp;
+    return true;
+  });
+  const expTotal = B_MODELS.filter((a) => a.planetB?.isExperiment).length;
+  const modelTotal = B_MODELS.length - expTotal;
 
   return (
     <div className={`fixed inset-0 z-50 ${open ? '' : 'pointer-events-none'}`} aria-hidden={!open}>
@@ -92,9 +124,9 @@ const ModelCatalogDrawer: React.FC<{
         ref={panelRef}
         role="dialog"
         aria-modal="true"
-        aria-label={`模型目录：${B_MODELS.length} 个应试模型，按初中与高中分组`}
+        aria-label={`模型与课本实验目录：共 ${B_MODELS.length} 项`}
         onKeyDown={trapTab}
-        className="absolute right-0 top-0 flex h-full w-[320px] max-w-[86vw] flex-col border-l"
+        className="absolute right-0 top-0 flex h-full w-[340px] max-w-[88vw] flex-col border-l"
         style={{
           backgroundColor: 'var(--b-surface)',
           borderColor: 'var(--b-hairline)',
@@ -106,15 +138,15 @@ const ModelCatalogDrawer: React.FC<{
       >
         <div className="flex shrink-0 items-center gap-3 border-b px-4 py-3" style={{ borderColor: 'var(--b-hairline)' }}>
           <div className="min-w-0 flex-1">
-            <h2 className="m-0 text-[16px] font-semibold leading-6">模型目录</h2>
-            <p className="m-0 mt-0.5 text-[14px]" style={{ color: 'var(--b-muted)' }}>
-              {B_MODELS.length} 模型 · {versionLabel}
+            <h2 className="m-0 text-[16px] font-semibold leading-6">模型与课本实验</h2>
+            <p className="m-0 mt-0.5 text-[13px]" style={{ color: 'var(--b-muted)' }}>
+              {modelTotal} 模型 · {expTotal} 实验 · {versionLabel}
             </p>
           </div>
           <button
             ref={closeRef}
             type="button"
-            aria-label="关闭模型目录"
+            aria-label="关闭目录"
             onClick={onClose}
             className="grid h-8 w-8 shrink-0 place-items-center rounded-md transition-[background-color,transform] duration-150 hover:bg-[var(--surface-2)] active:scale-[0.94] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--b-ink)]"
             style={{ color: 'var(--b-muted)', transitionTimingFunction: EASE_OUT }}
@@ -122,16 +154,58 @@ const ModelCatalogDrawer: React.FC<{
             <X size={16} strokeWidth={1.8} />
           </button>
         </div>
+
+        {/* 快速筛选：全部 / 课本实验 / 经典模型 */}
+        <div className="shrink-0 border-b px-4 py-2" style={{ borderColor: 'var(--b-hairline)' }}>
+          <div
+            role="radiogroup"
+            aria-label="目录分类筛选"
+            className="grid grid-cols-3 gap-1 rounded-[5px] border p-0.5"
+            style={{ borderColor: 'var(--hairline)', backgroundColor: 'var(--bg)' }}
+          >
+            {(
+              [
+                { id: 'all', label: `全部 (${B_MODELS.length})` },
+                { id: 'experiments', label: `课本实验 (${expTotal})` },
+                { id: 'models', label: `经典模型 (${modelTotal})` }
+              ] as const
+            ).map((opt) => {
+              const active = catFilter === opt.id;
+              return (
+                <button
+                  key={opt.id}
+                  type="button"
+                  role="radio"
+                  aria-checked={active}
+                  onClick={() => setCatFilter(opt.id)}
+                  className="rounded-[3px] px-1.5 py-1 text-[12px] leading-4 transition-colors duration-150"
+                  style={{
+                    backgroundColor: active ? 'var(--brand-soft)' : 'transparent',
+                    color: active ? 'var(--brand)' : 'var(--muted)',
+                    fontWeight: active ? 600 : 500,
+                    boxShadow: active ? 'inset 0 0 0 1px var(--brand-border)' : 'none'
+                  }}
+                >
+                  {opt.label}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
         <div className="min-h-0 flex-1 overflow-y-auto pb-3">
-          {groups.map((g) => (
-            <section key={g.stage} aria-label={g.label}>
+          {visibleGroups.map((g) => (
+            <section key={g.key} aria-label={g.label}>
               <h3
-                className="sticky top-0 m-0 border-b px-4 pb-1.5 pt-3 text-[14px] font-semibold"
-                style={{ backgroundColor: 'var(--b-surface)', borderColor: 'var(--b-hairline)', color: 'var(--b-muted)' }}
+                className="sticky top-0 m-0 flex items-center justify-between border-b px-4 pb-1.5 pt-3 text-[13.5px] font-semibold"
+                style={{ backgroundColor: 'var(--b-surface)', borderColor: 'var(--b-hairline)', color: g.isExp ? 'var(--brand)' : 'var(--b-muted)' }}
               >
-                {g.label}
+                <span>{g.label}</span>
+                <span className="font-mono-num text-[12px] font-normal" style={{ color: 'var(--b-muted)' }}>
+                  {g.items.length}
+                </span>
               </h3>
-              {B_MODELS.filter((a) => a.planetB?.stage === g.stage).map((a) => {
+              {g.items.map((a) => {
                 const current = a.id === currentId;
                 const included = version === 'all' ? true : Boolean(a.planetB?.versionMatrix[version]?.included);
                 return (
@@ -153,9 +227,17 @@ const ModelCatalogDrawer: React.FC<{
                         border: included ? 'none' : '1.5px solid var(--muted)'
                       }}
                     />
-                    <span className="min-w-0 flex-1 truncate text-[15px]" style={{ fontWeight: current ? 600 : 400 }}>
+                    <span className="min-w-0 flex-1 truncate text-[14.5px]" style={{ fontWeight: current ? 600 : 400 }}>
                       {a.title}
                     </span>
+                    {g.isExp && (
+                      <span
+                        className="shrink-0 rounded-[3px] border px-1.5 py-px text-[11px] leading-4"
+                        style={{ borderColor: 'var(--brand-border)', color: 'var(--brand)' }}
+                      >
+                        实验
+                      </span>
+                    )}
                   </button>
                 );
               })}
@@ -443,12 +525,12 @@ export const PlanetBView: React.FC<PlanetBViewProps> = ({
           onClick={() => setCatalogOpen(true)}
           aria-haspopup="dialog"
           aria-expanded={catalogOpen}
-          aria-label={`打开模型目录：${B_MODELS.length} 个应试模型`}
+          aria-label={`打开模型与实验目录：共 ${B_MODELS.length} 项`}
           className="inline-flex h-8 shrink-0 items-center gap-1.5 rounded-full px-3 text-[13px] font-medium transition-[background-color,color,transform] duration-150 hover:bg-[var(--surface-2)] hover:text-[var(--ink)] active:scale-[0.97]"
           style={{ color: 'var(--muted)' }}
         >
           <LayoutGrid size={14} strokeWidth={1.8} aria-hidden="true" style={{ color: 'var(--brand)' }} />
-          <span className="hidden sm:inline">模型目录</span>
+          <span className="hidden sm:inline">模型与实验</span>
         </button>
         <TextbookVersionPicker value={version} onChange={setVersion} open={pickerOpen} onOpenChange={setPickerOpen} />
         {onThemeChange && <ThemeCustomizer theme={theme} onChange={onThemeChange} />}

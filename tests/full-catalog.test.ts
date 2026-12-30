@@ -3,11 +3,11 @@ import { ATOMS, DOMAIN_LANES, ERAS, EVENTS, FIGURES, getPlanetBAtoms, resolveWor
 import { LAB_REGISTRY } from '../src/components/labs/registry';
 import { renderLivingLatex } from '../src/lib/katexLiving';
 
-describe('Lagrange Full Catalog Integrity (42 Atoms × 42 Labs)', () => {
-  it('contains all 42 unique KnowledgeAtoms, >=24 Figures, and >=30 Events', () => {
-    expect(ATOMS.length).toBe(42);
+describe('Lagrange Full Catalog Integrity (56 Atoms × 56 Labs)', () => {
+  it('contains all 56 unique KnowledgeAtoms, >=24 Figures, and >=30 Events', () => {
+    expect(ATOMS.length).toBe(56);
     const ids = new Set(ATOMS.map((a) => a.id));
-    expect(ids.size).toBe(42);
+    expect(ids.size).toBe(56);
     expect(FIGURES.length).toBeGreaterThanOrEqual(24);
     expect(EVENTS.length).toBeGreaterThanOrEqual(30);
   });
@@ -35,11 +35,13 @@ describe('Lagrange Full Catalog Integrity (42 Atoms × 42 Labs)', () => {
 
   it('has valid Planet B living formulas, sym hooks, variants presets, and textbook version matrices', () => {
     const bAtoms = getPlanetBAtoms();
-    expect(bAtoms.length).toBe(36); // 3 vertical + 21 senior + 12 junior
+    expect(bAtoms.length).toBe(50); // 3 vertical + 21 senior + 12 junior + 6 junior exp + 8 senior exp
     const juniorCount = bAtoms.filter((a) => a.planetB?.stage === 'junior').length;
     const seniorCount = bAtoms.filter((a) => a.planetB?.stage === 'senior').length;
-    expect(juniorCount).toBeGreaterThanOrEqual(12);
-    expect(seniorCount).toBeGreaterThanOrEqual(24);
+    const expCount = bAtoms.filter((a) => a.planetB?.isExperiment).length;
+    expect(juniorCount).toBeGreaterThanOrEqual(18);
+    expect(seniorCount).toBeGreaterThanOrEqual(32);
+    expect(expCount).toBe(14);
 
     for (const atom of bAtoms) {
       const pb = atom.planetB!;

@@ -81,7 +81,23 @@ export type LabModelId =
   | 'double-rod-induction'
   | 'ideal-gas-piston'
   | 'total-reflection-prism'
-  | 'photoelectric-bohr';
+  | 'photoelectric-bohr'
+  // 初中课本必做学生实验（6 个）
+  | 'exp-density-measure'
+  | 'exp-friction-factors'
+  | 'exp-volt-ampere-resistance'
+  | 'exp-joule-heating'
+  | 'exp-sound-vacuum-bell'
+  | 'exp-newton-first-slope'
+  // 高中课本必做学生实验（8 个）
+  | 'exp-ticker-tape-accel'
+  | 'exp-newton-second-cart'
+  | 'exp-force-parallelogram'
+  | 'exp-hooke-spring'
+  | 'exp-metal-resistivity'
+  | 'exp-battery-emf-internal'
+  | 'exp-glass-refraction'
+  | 'exp-young-double-slit-measure';
 
 export interface TextbookVersionMeta {
   id: TextbookVersionId;
@@ -218,6 +234,8 @@ export interface PlanetAContent {
 
 export interface PlanetBContent {
   stage: 'junior' | 'senior';
+  /** 是否为课本必做学生实验（用于星球 B 目录分组筛选） */
+  isExperiment?: boolean;
   moduleName: string;      // 如 "必修二 · 抛体运动"
   modelTypeTag: string;    // 如 "经典高频模型"
   plainSummary: string;    // 一句话通俗破题

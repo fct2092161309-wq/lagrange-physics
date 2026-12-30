@@ -82,12 +82,30 @@ export const LAB_REGISTRY: Record<LabModelId, React.ComponentType<LabRuntimeProp
   'double-rod-induction': wrapLazy(() => import('./senior3/DoubleRodInductionLab')),
   'ideal-gas-piston': wrapLazy(() => import('./senior3/IdealGasPistonLab')),
   'total-reflection-prism': wrapLazy(() => import('./senior3/TotalReflectionPrismLab')),
-  'photoelectric-bohr': wrapLazy(() => import('./senior3/PhotoelectricBohrLab'))
+  'photoelectric-bohr': wrapLazy(() => import('./senior3/PhotoelectricBohrLab')),
+
+  // Phase 5 初中课本必做学生实验 6 个
+  'exp-density-measure': wrapLazy(() => import('./exp-junior/ExpDensityMeasureLab')),
+  'exp-friction-factors': wrapLazy(() => import('./exp-junior/ExpFrictionFactorsLab')),
+  'exp-volt-ampere-resistance': wrapLazy(() => import('./exp-junior/ExpVoltAmpereLab')),
+  'exp-joule-heating': wrapLazy(() => import('./exp-junior/ExpJouleHeatingLab')),
+  'exp-sound-vacuum-bell': wrapLazy(() => import('./exp-junior/ExpSoundVacuumLab')),
+  'exp-newton-first-slope': wrapLazy(() => import('./exp-junior/ExpNewtonFirstSlopeLab')),
+
+  // Phase 5 高中课本必做学生实验 8 个
+  'exp-ticker-tape-accel': wrapLazy(() => import('./exp-senior/ExpTickerTapeLab')),
+  'exp-newton-second-cart': wrapLazy(() => import('./exp-senior/ExpNewtonSecondCartLab')),
+  'exp-force-parallelogram': wrapLazy(() => import('./exp-senior/ExpForceParallelogramLab')),
+  'exp-hooke-spring': wrapLazy(() => import('./exp-senior/ExpHookeSpringLab')),
+  'exp-metal-resistivity': wrapLazy(() => import('./exp-senior/ExpMetalResistivityLab')),
+  'exp-battery-emf-internal': wrapLazy(() => import('./exp-senior/ExpBatteryEmfLab')),
+  'exp-glass-refraction': wrapLazy(() => import('./exp-senior/ExpGlassRefractionLab')),
+  'exp-young-double-slit-measure': wrapLazy(() => import('./exp-senior/ExpYoungSlitMeasureLab'))
 };
 
 /**
- * 静态平衡 / 即时调参响应型实验：物理规律本身无时间演化运动，
- * 宿主自动隐藏「演示一次」「循环」按钮，保留全屏与实时滑块/手填数值交互。
+ * 静态平衡 / 即时调参测量型实验：物理规律或仪器读数本身无时间演化运动，
+ * 宿主自动隐藏「演示一次」「循环」按钮，保留全屏与实时滑块/切换/手填数值交互。
  */
 export const STATIC_LAB_IDS: ReadonlySet<LabModelId> = new Set<LabModelId>([
   'liquid-pressure',
@@ -99,7 +117,16 @@ export const STATIC_LAB_IDS: ReadonlySet<LabModelId> = new Set<LabModelId>([
   'ohms-power',
   'home-circuit-safety',
   'electromagnet-solenoid',
-  'point-charge-field'
+  'point-charge-field',
+  // 课本仪器读数与静态平衡实验
+  'exp-density-measure',
+  'exp-volt-ampere-resistance',
+  'exp-force-parallelogram',
+  'exp-hooke-spring',
+  'exp-metal-resistivity',
+  'exp-battery-emf-internal',
+  'exp-glass-refraction',
+  'exp-young-double-slit-measure'
 ]);
 
 export function isStaticLab(labId: LabModelId): boolean {
