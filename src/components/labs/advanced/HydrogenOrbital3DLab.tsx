@@ -424,13 +424,13 @@ export const HydrogenOrbital3DLab: FC<LabRuntimeProps> = (props) => {
         if (!hud) return;
         const def = ORBITALS[cur.orbital];
         const rExp = (3 * def.n * def.n - def.l * (def.l + 1)) / 2;
-        hud.textContent = `${def.name}  n=${def.n} l=${def.l} m=${def.m}  径向节面=${def.n - def.l - 1} 角向节面=${def.l}  ⟨r⟩=${rExp.toFixed(1)}a₀  自旋${cur.spin ? '↑' : '↓'}${cur.slice ? '  · 切片开' : ''}`;
+        hud.textContent = `${def.name}  n=${def.n} l=${def.l} m=${def.m}  径向节面=${def.n - def.l - 1} 角向节面=${def.l}  ⟨r⟩=${rExp.toFixed(1)}a₀${cur.spin ? '  · 自旋↑' : ''}${cur.slice ? '  · 切片开' : ''}`;
       };
 
       const update = (dt: number) => {
         if (cur.slice === 0) cloudGroup.rotation.y += dt * 0.12;
         if (cur.slice === 1) clipPlane.normal.copy(baseNormal).applyEuler(cloudGroup.rotation);
-        spinArrow.setDirection(new Three.Vector3(0, cur.spin ? 1 : -1, 0));
+        spinArrow.visible = cur.spin === 1;
       };
 
       const renderOnce = () => {
@@ -519,7 +519,7 @@ export const HydrogenOrbital3DLab: FC<LabRuntimeProps> = (props) => {
         if (surfaceChanged) applyColors();
         if (orbitalChanged) rebuildCloud();
         if (orbitalChanged || sliceChanged) rebuildSlice();
-        spinArrow.setDirection(new Three.Vector3(0, spin ? 1 : -1, 0));
+        spinArrow.visible = spin === 1;
         applyHighlight();
         updateHud();
         setRunning(cur.active && !document.hidden);

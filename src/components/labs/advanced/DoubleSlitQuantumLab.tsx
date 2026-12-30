@@ -24,7 +24,7 @@ interface Hit {
 const L_DIST = 1; // 缝→屏距离 (m)
 const Y_MAX = 0.42; // 屏幕半高 (m)
 const MAX_HITS = 12000;
-const EMIT_RATE = 26; // 光子/秒
+const EMIT_RATE = 48; // 光子/秒（单次演示即可清晰累积出条纹）
 
 function clamp(v: number, lo: number, hi: number): number {
   return Math.max(lo, Math.min(hi, v));
@@ -259,26 +259,42 @@ export const DoubleSlitQuantumLab: FC<LabRuntimeProps> = ({
       const phase = (t * cVis) % lamPx;
       const safeTop = 16 + baseFontSize * 0.62;
 
-      /* 入射波前（源 → 挡板） */
-      ctx.save();
-      ctx.beginPath();
-      ctx.rect(0, 0, barrierX - 2, height);
-      ctx.clip();
-      ctx.strokeStyle = spectral(1);
-      ctx.lineWidth = 1.4;
-      if (dark) {
-        ctx.shadowColor = spectral(1);
-        ctx.shadowBlur = 8;
-      }
-      const maxR0 = Math.hypot(barrierX, height) + lamPx;
-      for (let r = phase; r < maxR0; r += lamPx) {
-        if (r < 2) continue;
-        ctx.globalAlpha = clamp(0.5 - r / (maxR0 * 1.6), 0.06, 0.5);
+      /* 波动模式才绘制经典入射波前与缝后惠更斯波前；单光子模式严禁出现连续经典波 */
+      if (mode === 0) {
+        /* 入射波前（源 → 挡板） */
+        ctx.save();
         ctx.beginPath();
-        ctx.arc(sourceX, cy, r, -1.1, 1.1);
+        ctx.rect(0, 0, barrierX - 2, height);
+        ctx.clip();
+        ctx.strokeStyle = spectral(1);
+        ctx.lineWidth = 1.4;
+        if (dark) {
+          ctx.shadowColor = spectral(1);
+          ctx.shadowBlur = 8;
+        }
+        const maxR0 = Math.hypot(barrierX, height) + lamPx;
+        for (let r = phase; r < maxR0; r += lamPx) {
+          if (r < 2) continue;
+          ctx.globalAlpha = clamp(0.5 - r / (maxR0 * 1.6), 0.06, 0.5);
+          ctx.beginPath();
+          ctx.arc(sourceX, cy, r, -1.1, 1.1);
+          ctx.stroke();
+        }
+        ctx.restore();
+      } else {
+        /* 单光子模式：极淡的光束准直通道（无波前），指向双缝 */
+        ctx.save();
+        ctx.setLineDash([3, 6]);
+        ctx.strokeStyle = spectral(dark ? 0.16 : 0.2);
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(sourceX + 8, cy);
+        ctx.lineTo(barrierX - 4, slitY1);
+        ctx.moveTo(sourceX + 8, cy);
+        ctx.lineTo(barrierX - 4, slitY2);
         ctx.stroke();
+        ctx.restore();
       }
-      ctx.restore();
 
       /* 挡板 + 双缝 */
       ctx.save();
@@ -295,28 +311,44 @@ export const DoubleSlitQuantumLab: FC<LabRuntimeProps> = ({
       ctx.stroke();
       ctx.restore();
 
-      /* 缝后惠更斯波前 */
-      ctx.save();
-      ctx.beginPath();
-      ctx.rect(barrierX + 2, 0, width - barrierX, height);
-      ctx.clip();
-      ctx.lineWidth = 1.2;
-      if (dark) {
-        ctx.shadowColor = spectral(1);
-        ctx.shadowBlur = 8;
-      }
-      const maxR1 = Math.hypot(width - barrierX, height) + lamPx;
-      for (const sy of [slitY1, slitY2]) {
-        for (let r = phase; r < maxR1; r += lamPx) {
-          if (r < 2) continue;
-          ctx.globalAlpha = clamp(0.42 - r / (maxR1 * 1.5), 0.05, 0.42);
-          ctx.strokeStyle = spectral(1);
-          ctx.beginPath();
-          ctx.arc(barrierX, sy, r, -1.35, 1.35);
-          ctx.stroke();
+      /* 缝后惠更斯波前（仅波动模式；开探测器时虚线示相干性破坏） */
+      if (mode === 0) {
+        ctx.save();
+        ctx.beginPath();
+        ctx.rect(barrierX + 2, 0, screenX - barrierX - 2, height);
+        ctx.clip();
+        ctx.lineWidth = 1.2;
+        if (detector) ctx.setLineDash([4, 5]);
+        if (dark) {
+          ctx.shadowColor = spectral(1);
+          ctx.shadowBlur = 8;
         }
+        const maxR1 = Math.hypot(screenX - barrierX, height) + lamPx;
+        for (let si = 0; si < 2; si++) {
+          const sy = si === 0 ? slitY1 : slitY2;
+          const phaseShift = detector && si === 1 ? lamPx * 0.43 : 0;
+          for (let r = (phase + phaseShift) % lamPx; r < maxR1; r += lamPx) {
+            if (r < 2) continue;
+            ctx.globalAlpha = clamp((detector ? 0.28 : 0.42) - r / (maxR1 * 1.5), 0.04, detector ? 0.28 : 0.42);
+            ctx.strokeStyle = spectral(1);
+            ctx.beginPath();
+            ctx.arc(barrierX, sy, r, -1.35, 1.35);
+            ctx.stroke();
+          }
+        }
+        ctx.restore();
+      } else if (hitsRef.current.length === 0 && photonsRef.current.length === 0) {
+        label(
+          '单光子源就绪 · 点击「演示一次」逐颗发射累积',
+          (barrierX + screenX) / 2,
+          cy,
+          cNeutral,
+          false,
+          'center',
+          'sans',
+          Math.max(40, screenX - barrierX - 20)
+        );
       }
-      ctx.restore();
 
       /* 路径探测器 */
       if (detector) {
@@ -373,15 +405,16 @@ export const DoubleSlitQuantumLab: FC<LabRuntimeProps> = ({
       ctx.stroke();
       ctx.restore();
 
-      /* 飞行光子 */
-      const dur1 = 0.38;
-      const dur2 = 0.55;
-      const photonXY = (ph: Photon, age: number): [number, number] | null => {
+      /* 飞行光子（单光子模式：无探测时经双缝叠加态传播、落地坍缩为单点；开探测时走确定狭缝并触发红环） */
+      const dur1 = 0.36;
+      const dur2 = 0.52;
+      const photonXY = (ph: Photon, age: number, slitOverride?: 1 | -1): [number, number] | null => {
         if (age < 0) return null;
-        const sy = ph.slit === 1 ? slitY1 : slitY2;
+        const sy = (slitOverride ?? ph.slit) === 1 ? slitY1 : slitY2;
         if (age < dur1) {
           const f = age / dur1;
-          return [sourceX + (barrierX - sourceX) * f, cy + (sy - cy) * f];
+          const targetY = detector ? sy : cy;
+          return [sourceX + (barrierX - sourceX) * f, cy + (targetY - cy) * f];
         }
         if (age < dur1 + dur2) {
           const f = (age - dur1) / dur2;
@@ -392,42 +425,56 @@ export const DoubleSlitQuantumLab: FC<LabRuntimeProps> = ({
       if (mode === 1) {
         for (const ph of photonsRef.current) {
           const age = t - ph.born;
-          const cur = photonXY(ph, age);
-          if (!cur) continue;
-          const [px, py] = cur;
-          const sy = ph.slit === 1 ? slitY1 : slitY2;
-          // 渐隐尾迹
-          ctx.save();
-          ctx.fillStyle = spectral(1);
-          for (let k = 5; k >= 1; k--) {
-            const tp = photonXY(ph, age - k * 0.028);
-            if (!tp) continue;
-            ctx.globalAlpha = Math.max(0.06, 0.3 - k * 0.045);
-            ctx.beginPath();
-            ctx.arc(tp[0], tp[1], Math.max(1.2, 2.2 - k * 0.15), 0, Math.PI * 2);
-            ctx.fill();
-          }
-          ctx.restore();
-          ctx.save();
-          ctx.fillStyle = spectral(0.95);
-          if (dark) {
-            ctx.shadowColor = spectral(1);
-            ctx.shadowBlur = 10;
-          }
-          ctx.beginPath();
-          ctx.arc(px, py, 2.6, 0, Math.PI * 2);
-          ctx.fill();
-          ctx.restore();
-          if (detector && age >= dur1) ph.tagged = true;
-          if (detector && ph.tagged && age < dur1 + 0.18) {
+          if (detector || age < dur1) {
+            const cur = photonXY(ph, age);
+            if (!cur) continue;
+            const [px, py] = cur;
+            const sy = ph.slit === 1 ? slitY1 : slitY2;
             ctx.save();
-            ctx.strokeStyle = cForce;
-            ctx.globalAlpha = 0.8;
-            ctx.lineWidth = 1.4;
-            ctx.beginPath();
-            ctx.arc(barrierX + 11, sy, 7, 0, Math.PI * 2);
-            ctx.stroke();
+            ctx.fillStyle = spectral(1);
+            for (let k = 5; k >= 1; k--) {
+              const tp = photonXY(ph, age - k * 0.026);
+              if (!tp) continue;
+              ctx.globalAlpha = Math.max(0.06, 0.32 - k * 0.05);
+              ctx.beginPath();
+              ctx.arc(tp[0], tp[1], Math.max(1.2, 2.2 - k * 0.15), 0, Math.PI * 2);
+              ctx.fill();
+            }
             ctx.restore();
+            ctx.save();
+            ctx.fillStyle = spectral(0.96);
+            if (dark) {
+              ctx.shadowColor = spectral(1);
+              ctx.shadowBlur = 9;
+            }
+            ctx.beginPath();
+            ctx.arc(px, py, 2.6, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+            if (detector && age >= dur1) ph.tagged = true;
+            if (detector && ph.tagged && age < dur1 + 0.18) {
+              ctx.save();
+              ctx.strokeStyle = cForce;
+              ctx.globalAlpha = 0.8;
+              ctx.lineWidth = 1.4;
+              ctx.beginPath();
+              ctx.arc(barrierX + 11, sy, 7, 0, Math.PI * 2);
+              ctx.stroke();
+              ctx.restore();
+            }
+          } else {
+            // 无路径探测器且已过双缝：以两条半透明量子幅轨迹同时奔向同一落点（不泄露路径）
+            for (const s of [1, -1] as const) {
+              const cur = photonXY(ph, age, s);
+              if (!cur) continue;
+              const [px, py] = cur;
+              ctx.save();
+              ctx.fillStyle = spectral(0.55);
+              ctx.beginPath();
+              ctx.arc(px, py, 2.1, 0, Math.PI * 2);
+              ctx.fill();
+              ctx.restore();
+            }
           }
         }
       }
@@ -648,7 +695,7 @@ export const DoubleSlitQuantumLab: FC<LabRuntimeProps> = ({
         const t = elapsedRef.current;
         const keep: Photon[] = [];
         for (const ph of photonsRef.current) {
-          if (t - ph.born >= 0.93) deposit(ph.y);
+          if (t - ph.born >= 0.88) deposit(ph.y);
           else keep.push(ph);
         }
         photonsRef.current = keep;

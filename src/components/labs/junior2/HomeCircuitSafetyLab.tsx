@@ -83,8 +83,8 @@ export const HomeCircuitSafetyLab: FC<LabRuntimeProps> = ({
     const I_now = fault === 0 ? normalI : fault === 1 ? 0 : U / R_SHORT;
     const P_now = fault === 0 ? normalP : fault === 1 ? 0 : U * (U / R_SHORT);
     const lampsLit = fault === 0;
-    const livePenLit = true;
-    const neutralPenLit = fault === 1 || fault === 2;
+    const livePenLit = fault !== 2;
+    const neutralPenLit = fault === 1;
 
     const formatPower = (p: number): string => {
       if (p >= 1000) return `${(p / 1000).toFixed(1)} kW`;
