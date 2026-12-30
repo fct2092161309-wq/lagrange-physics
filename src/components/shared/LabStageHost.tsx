@@ -2,6 +2,7 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { Maximize2, Minimize2, Play, Repeat, Square } from 'lucide-react';
 import type { LabModelId, LabParamSpec, LabRuntimeProps } from '../../types/lagrange';
 import { SEMANTIC_COLORS } from '../../lib/semantic';
+import { isStaticLab } from '../labs/registry';
 
 export interface LabStageHostProps {
   /** 物理实验组件：只写物理逻辑，外观与运行时状态全部由宿主接管 */
@@ -166,6 +167,7 @@ export const LabStageHost: React.FC<LabStageHostProps> = ({
 
   const active = inView && docVisible;
   const dark = surface === 'dark-window';
+  const staticLab = isStaticLab(labId);
 
   const clearRunTimer = useCallback(() => {
     if (runTimerRef.current !== null) {
@@ -318,7 +320,7 @@ export const LabStageHost: React.FC<LabStageHostProps> = ({
               highlightedSymbol={highlightedSymbol}
               onHoverSymbol={onHoverSymbol}
               surface={surface}
-              isPlaying={isPlaying}
+              isPlaying={staticLab ? false : isPlaying}
               resetSignal={resetSignal}
               active={active}
               compact={compact}
@@ -335,7 +337,7 @@ export const LabStageHost: React.FC<LabStageHostProps> = ({
           backgroundColor: 'var(--surface)'
         }}
       >
-        {isPlaying && !loopMode && (
+        {!staticLab && isPlaying && !loopMode && (
           <div
             key={runNonce}
             aria-hidden="true"
@@ -353,47 +355,53 @@ export const LabStageHost: React.FC<LabStageHostProps> = ({
             borderBottom: params.length > 0 ? '1px solid var(--hairline)' : undefined
           }}
         >
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={handleRunOnce}
-              aria-pressed={isPlaying}
-              className="inline-flex items-center gap-1.5 rounded-md px-3.5 py-1.5 text-[12.5px] font-semibold tracking-wide transition-[transform,filter] duration-150 hover:brightness-110 active:scale-[0.97]"
-              style={{
-                backgroundColor: isPlaying ? '#DC2626' : 'var(--brand)',
-                color: isPlaying ? '#FFFFFF' : 'var(--brand-ink)',
-                transitionTimingFunction: EASE_OUT
-              }}
-            >
-              {isPlaying ? (
-                <>
-                  <Square size={11} fill="currentColor" strokeWidth={0} aria-hidden="true" />
-                  停止
-                </>
-              ) : (
-                <>
-                  <Play size={12} fill="currentColor" strokeWidth={0} aria-hidden="true" />
-                  {loopMode ? '开始循环' : '演示一次'}
-                </>
-              )}
-            </button>
+          {staticLab ? (
+            <span className="text-[12px] tracking-wide" style={{ color: 'var(--muted)' }}>
+              静态平衡模型 · 调节下方参数实时响应
+            </span>
+          ) : (
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={handleRunOnce}
+                aria-pressed={isPlaying}
+                className="inline-flex items-center gap-1.5 rounded-md px-3.5 py-1.5 text-[12.5px] font-semibold tracking-wide transition-[transform,filter] duration-150 hover:brightness-110 active:scale-[0.97]"
+                style={{
+                  backgroundColor: isPlaying ? '#DC2626' : 'var(--brand)',
+                  color: isPlaying ? '#FFFFFF' : 'var(--brand-ink)',
+                  transitionTimingFunction: EASE_OUT
+                }}
+              >
+                {isPlaying ? (
+                  <>
+                    <Square size={11} fill="currentColor" strokeWidth={0} aria-hidden="true" />
+                    停止
+                  </>
+                ) : (
+                  <>
+                    <Play size={12} fill="currentColor" strokeWidth={0} aria-hidden="true" />
+                    {loopMode ? '开始循环' : '演示一次'}
+                  </>
+                )}
+              </button>
 
-            <button
-              type="button"
-              onClick={handleToggleLoop}
-              aria-pressed={loopMode}
-              title={loopMode ? '当前：连续循环（点击切回单次演示）' : '当前：单次演示（点击开启循环）'}
-              className="inline-flex items-center gap-1 rounded-md border px-2.5 py-1.5 text-[12px] font-medium transition-colors duration-150 active:scale-[0.97]"
-              style={{
-                borderColor: loopMode ? 'var(--brand-border)' : 'var(--hairline)',
-                color: loopMode ? 'var(--brand)' : 'var(--muted)',
-                backgroundColor: loopMode ? 'var(--brand-soft)' : 'transparent'
-              }}
-            >
-              <Repeat size={12} strokeWidth={1.8} aria-hidden="true" />
-              循环
-            </button>
-          </div>
+              <button
+                type="button"
+                onClick={handleToggleLoop}
+                aria-pressed={loopMode}
+                title={loopMode ? '当前：连续循环（点击切回单次演示）' : '当前：单次演示（点击开启循环）'}
+                className="inline-flex items-center gap-1 rounded-md border px-2.5 py-1.5 text-[12px] font-medium transition-colors duration-150 active:scale-[0.97]"
+                style={{
+                  borderColor: loopMode ? 'var(--brand-border)' : 'var(--hairline)',
+                  color: loopMode ? 'var(--brand)' : 'var(--muted)',
+                  backgroundColor: loopMode ? 'var(--brand-soft)' : 'transparent'
+                }}
+              >
+                <Repeat size={12} strokeWidth={1.8} aria-hidden="true" />
+                循环
+              </button>
+            </div>
+          )}
 
           <button
             type="button"

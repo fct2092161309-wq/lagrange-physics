@@ -6,7 +6,13 @@ import FigurePortrait from '../shared/FigurePortrait';
 import EventPhoto from '../shared/EventPhoto';
 import BinaryCompass from '../shared/BinaryCompass';
 import ThemeCustomizer from '../shared/ThemeCustomizer';
-import type { ThemeConfig } from '../../lib/theme';
+import type { AtmosphereId, ThemeConfig } from '../../lib/theme';
+
+const ATLAS_BG: Record<AtmosphereId, string> = {
+  obsidian: '#09090B',
+  ivory: '#F6F5F0',
+  midnight: '#0A0F0D'
+};
 
 type ThreeNS = typeof import('three');
 type Gsap = typeof import('gsap')['gsap'];
@@ -490,9 +496,8 @@ export const StarMapAtlas: React.FC<StarMapAtlasProps> = ({
       const mount = mountRef.current;
       if (!container || !mount) return () => undefined;
 
-      const cssVar = (name: string, fallback: string): string =>
-        getComputedStyle(document.documentElement).getPropertyValue(name).trim() || fallback;
-      let dark = themeRef.current.atmosphere !== 'ivory';
+      let atmosphere: AtmosphereId = themeRef.current.atmosphere;
+      let dark = atmosphere !== 'ivory';
 
       /* ── 渲染器 / 场景 / 相机 / 控制器 ── */
       const renderer = new Three.WebGLRenderer({ antialias: true, alpha: false, powerPreference: 'high-performance' });
@@ -504,7 +509,7 @@ export const StarMapAtlas: React.FC<StarMapAtlasProps> = ({
       mount.appendChild(renderer.domElement);
 
       const scene = new Three.Scene();
-      const bgColor = new Three.Color(dark ? cssVar('--canvas-bg', '#09090B') : cssVar('--bg', '#F6F5F0'));
+      const bgColor = new Three.Color(ATLAS_BG[atmosphere]);
       scene.background = bgColor;
 
       const camera = new Three.PerspectiveCamera(42, 1, 0.1, 240);
@@ -848,12 +853,12 @@ export const StarMapAtlas: React.FC<StarMapAtlasProps> = ({
         segGeo.attributes.color.needsUpdate = true;
       };
 
-      /* ── 全站氛围换色：深空矿物 ↔ 宣纸深墨，一次遍历全部材质 ── */
+      /* ── 全站氛围换色：冷曜石墨 / 策展素纸 / 暗绿石板，直接映射精确底色避免 CSS 变量竞态 ── */
       const applyPalette = () => {
-        bgColor.set(dark ? cssVar('--canvas-bg', '#09090B') : cssVar('--bg', '#F6F5F0'));
+        bgColor.set(ATLAS_BG[atmosphere]);
         highlight.set(dark ? '#FFF4E2' : '#141413');
         dustMat.blending = dark ? Three.AdditiveBlending : Three.NormalBlending;
-        dustMat.uniforms.uOpacity.value = dark ? 0.8 : 0.5;
+        dustMat.uniforms.uOpacity.value = dark ? 0.8 : 0.38;
         dustMat.needsUpdate = true;
         const neutral = new Three.Color(dark ? NEUTRAL_HEX.dark : NEUTRAL_HEX.light);
         LAYOUT.dust.forEach((m, i) => {
@@ -878,18 +883,23 @@ export const StarMapAtlas: React.FC<StarMapAtlasProps> = ({
         }
         for (const mat of eraRingMats) {
           mat.color.set(dark ? COPPER_HEX.dark : COPPER_HEX.light);
-          mat.opacity = dark ? 0.14 : 0.22;
+          mat.opacity = dark ? 0.14 : 0.24;
         }
         tickMat.color.set(dark ? COPPER_HEX.dark : COPPER_HEX.light);
-        tickMat.opacity = dark ? 0.1 : 0.16;
+        tickMat.opacity = dark ? 0.1 : 0.18;
         coreMat.color.set(dark ? '#FFE9C4' : '#C8A86B');
-        coreMat.opacity = dark ? 0.12 : 0.05;
+        coreMat.opacity = dark ? 0.12 : 0.04;
         coreMat.blending = dark ? Three.AdditiveBlending : Three.NormalBlending;
         coreMat.needsUpdate = true;
 
         segMat.blending = dark ? Three.AdditiveBlending : Three.NormalBlending;
+        segMat.opacity = dark ? 0.9 : 0.26;
         segMat.needsUpdate = true;
-        lineBase.set(dark ? '#8A7A5E' : '#3F3E3A').multiplyScalar(dark ? 0.18 : 0.34);
+        if (dark) {
+          lineBase.set('#8A7A5E').multiplyScalar(0.18);
+        } else {
+          lineBase.set('#5E5C56');
+        }
         refreshLines();
         if (bloomPass) bloomPass.enabled = dark;
         dirty = true;
@@ -1028,7 +1038,8 @@ export const StarMapAtlas: React.FC<StarMapAtlasProps> = ({
       };
 
       const setTheme = (t: ThemeConfig) => {
-        dark = t.atmosphere !== 'ivory';
+        atmosphere = t.atmosphere;
+        dark = atmosphere !== 'ivory';
         applyPalette();
       };
       const setBioOpen = (open: boolean) => {

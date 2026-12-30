@@ -85,6 +85,27 @@ export const LAB_REGISTRY: Record<LabModelId, React.ComponentType<LabRuntimeProp
   'photoelectric-bohr': wrapLazy(() => import('./senior3/PhotoelectricBohrLab'))
 };
 
+/**
+ * 静态平衡 / 即时调参响应型实验：物理规律本身无时间演化运动，
+ * 宿主自动隐藏「演示一次」「循环」按钮，保留全屏与实时滑块/手填数值交互。
+ */
+export const STATIC_LAB_IDS: ReadonlySet<LabModelId> = new Set<LabModelId>([
+  'liquid-pressure',
+  'buoyancy-level',
+  'convex-lens',
+  'plane-mirror-refraction',
+  'total-reflection-prism',
+  'dynamic-circuit',
+  'ohms-power',
+  'home-circuit-safety',
+  'electromagnet-solenoid',
+  'point-charge-field'
+]);
+
+export function isStaticLab(labId: LabModelId): boolean {
+  return STATIC_LAB_IDS.has(labId);
+}
+
 export function getLabComponent(labId: LabModelId): React.ComponentType<LabRuntimeProps> {
   return LAB_REGISTRY[labId] ?? PlaceholderLab;
 }

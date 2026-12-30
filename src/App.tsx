@@ -1,4 +1,4 @@
-import React, { Suspense, useCallback, useEffect, useState } from 'react';
+import React, { Suspense, useCallback, useEffect, useLayoutEffect, useState } from 'react';
 import { getAtomById } from './data';
 import {
   applyThemeToDocument,
@@ -111,11 +111,17 @@ export const App: React.FC = () => {
     }
   });
 
-  /* 启动与变更时立即同步全站统一氛围与主色调 CSS 变量 */
-  useEffect(() => {
+  /* 启动与变更时同步全站统一氛围与主色调 CSS 变量（useLayoutEffect + 同步句柄，避免子组件 useEffect 读到旧变量） */
+  useLayoutEffect(() => {
     applyThemeToDocument(theme);
     saveTheme(theme);
   }, [theme]);
+
+  const handleThemeChange = useCallback((next: ThemeConfig) => {
+    applyThemeToDocument(next);
+    saveTheme(next);
+    setTheme(next);
+  }, []);
 
   useEffect(() => {
     const onHash = () => setRoute(parseHash(window.location.hash));
@@ -171,7 +177,7 @@ export const App: React.FC = () => {
         <PlanetAView
           atomId={route.atomId ?? readLast('planet-a')}
           theme={theme}
-          onThemeChange={setTheme}
+          onThemeChange={handleThemeChange}
           preload={preload}
         />
       );
@@ -182,7 +188,7 @@ export const App: React.FC = () => {
         <StarMapAtlas
           figureId={route.figureId}
           theme={theme}
-          onThemeChange={setTheme}
+          onThemeChange={handleThemeChange}
           preload={preload}
         />
       );
@@ -193,7 +199,7 @@ export const App: React.FC = () => {
         <PlanetBView
           atomId={route.atomId ?? readLast('planet-b')}
           theme={theme}
-          onThemeChange={setTheme}
+          onThemeChange={handleThemeChange}
           preload={preload}
         />
       );
