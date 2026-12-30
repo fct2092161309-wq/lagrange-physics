@@ -78,7 +78,7 @@ const ORBITALS: OrbitalDef[] = [
   }
 ];
 
-/* ── GLSL 体积发光点精灵：柔和径向高斯辉光 + 亮核（支持裁剪平面） ── */
+/* ── GLSL 体积点精灵：克制矿物微光粒子，杜绝 9000 粒子叠加泛白光污染 ── */
 const CLOUD_VERT = /* glsl */ `
 attribute float aSize;
 attribute vec3 color;
@@ -88,7 +88,7 @@ varying vec3 vColor;
 void main() {
   vColor = color;
   vec4 mvPosition = modelViewMatrix * vec4(position, 1.0);
-  gl_PointSize = aSize * uScale * (300.0 / -mvPosition.z);
+  gl_PointSize = clamp(aSize * uScale * (210.0 / max(-mvPosition.z, 2.0)), 1.0, 8.5);
   gl_Position = projectionMatrix * mvPosition;
   #include <clipping_planes_vertex>
 }
@@ -102,10 +102,10 @@ void main() {
   vec2 c = gl_PointCoord - 0.5;
   float d = length(c);
   if (d > 0.5) discard;
-  float glow = exp(-d * d * 10.0);
+  float glow = exp(-d * d * 12.0);
   float core = exp(-d * d * 42.0);
-  vec3 col = vColor * (glow * 0.85 + core * 1.5);
-  float alpha = (glow * 0.7 + core * 0.5) * uOpacity;
+  vec3 col = vColor * (glow * 0.56 + core * 0.72);
+  float alpha = (glow * 0.42 + core * 0.34) * uOpacity;
   gl_FragColor = vec4(col, alpha);
 }
 `;
@@ -181,7 +181,7 @@ export const HydrogenOrbital3DLab: FC<LabRuntimeProps> = (props) => {
       controls.update();
 
       const palette = () => ({
-        bg: cur.surface === 'dark-window' ? '#090D16' : '#FFFFFF',
+        bg: cur.surface === 'dark-window' ? '#09090B' : '#FFFFFF',
         field: semanticColor('field', cur.surface),
         energy: semanticColor('energy', cur.surface),
         force: semanticColor('force', cur.surface),
@@ -205,7 +205,7 @@ export const HydrogenOrbital3DLab: FC<LabRuntimeProps> = (props) => {
           });
           const c = new EC.EffectComposer(renderer, composerTarget);
           const rp = new RP.RenderPass(scene, camera);
-          const bp = new UB.UnrealBloomPass(new Three.Vector2(drawSize.x, drawSize.y), 0.3, 0.7, 0.78);
+          const bp = new UB.UnrealBloomPass(new Three.Vector2(drawSize.x, drawSize.y), 0.08, 0.25, 0.94);
           const op = new OP.OutputPass();
           c.addPass(rp);
           c.addPass(bp);
@@ -254,7 +254,7 @@ export const HydrogenOrbital3DLab: FC<LabRuntimeProps> = (props) => {
       const clipPlane = new Three.Plane(new Three.Vector3(0, 0, 1), 0);
       const cloudMat = new Three.ShaderMaterial({
         uniforms: {
-          uOpacity: { value: 0.72 },
+          uOpacity: { value: 0.38 },
           uScale: { value: renderer.getPixelRatio() }
         },
         vertexShader: CLOUD_VERT,
@@ -331,12 +331,12 @@ export const HydrogenOrbital3DLab: FC<LabRuntimeProps> = (props) => {
         map: glowTex,
         color: pal.force,
         transparent: true,
-        opacity: 0.6,
+        opacity: 0.24,
         depthWrite: false,
         blending: Three.AdditiveBlending
       });
       const nucleusGlow = new Three.Sprite(nucleusGlowMat);
-      nucleusGlow.scale.setScalar(1.1);
+      nucleusGlow.scale.setScalar(0.65);
       scene.add(nucleusGlow);
       const spinArrow = new Three.ArrowHelper(
         new Three.Vector3(0, 1, 0), new Three.Vector3(0, 0, 0), 1.15, pal.kin, 0.34, 0.2
@@ -398,7 +398,7 @@ export const HydrogenOrbital3DLab: FC<LabRuntimeProps> = (props) => {
         scene.background = new Three.Color(pal.bg);
         const isDark = cur.surface === 'dark-window';
         cloudMat.blending = isDark ? Three.AdditiveBlending : Three.NormalBlending;
-        cloudMat.uniforms.uOpacity.value = isDark ? 0.72 : 0.62;
+        cloudMat.uniforms.uOpacity.value = isDark ? 0.38 : 0.54;
         nucleusMat.color.set(pal.force);
         nucleusGlowMat.color.set(pal.force);
         nucleusGlowMat.blending = isDark ? Three.AdditiveBlending : Three.NormalBlending;
@@ -413,7 +413,7 @@ export const HydrogenOrbital3DLab: FC<LabRuntimeProps> = (props) => {
       const applyHighlight = () => {
         const h = cur.highlighted;
         const cloudHi = h === 'psi' || h === 'cloud' || h === 'orbital';
-        cloudMat.uniforms.uOpacity.value = (cur.surface === 'dark-window' ? 0.72 : 0.62) + (cloudHi ? 0.18 : 0);
+        cloudMat.uniforms.uOpacity.value = (cur.surface === 'dark-window' ? 0.38 : 0.54) + (cloudHi ? 0.1 : 0);
         slicePlaneMat.opacity = h === 'slice' ? 0.14 : 0.05;
         sliceEdgeMat.opacity = h === 'slice' ? 0.85 : 0.4;
         spinArrow.setLength(h === 'spin' ? 1.5 : 1.15, 0.34, 0.2);
@@ -618,7 +618,7 @@ export const HydrogenOrbital3DLab: FC<LabRuntimeProps> = (props) => {
     return (
       <div
         className="flex h-full w-full items-center justify-center text-sm"
-        style={{ backgroundColor: dark ? '#090D16' : '#FFFFFF', color: dark ? '#CBD5E1' : '#3F3D38' }}
+        style={{ backgroundColor: dark ? '#09090B' : '#FFFFFF', color: dark ? '#CBD5E1' : '#3F3D38' }}
       >
         当前环境不支持 WebGL，无法渲染概率云。
       </div>
@@ -629,7 +629,7 @@ export const HydrogenOrbital3DLab: FC<LabRuntimeProps> = (props) => {
     <div
       ref={rootRef}
       className="relative h-full w-full overflow-hidden"
-      style={{ backgroundColor: dark ? '#090D16' : '#FFFFFF', touchAction: 'none' }}
+      style={{ backgroundColor: dark ? '#09090B' : '#FFFFFF', touchAction: 'none' }}
       role="img"
       aria-label="氢原子电子概率云：九千颗粒子按波函数模方采样，体积辉光正负相位双色，可切开节面观察内部结构"
     >

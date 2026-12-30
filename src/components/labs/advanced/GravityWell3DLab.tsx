@@ -79,7 +79,7 @@ void main() {
   float dop = 1.0 + uDoppler * cos(ang);
   float edge = smoothstep(0.0, 0.10, t) * (1.0 - smoothstep(0.80, 1.0, t));
   vec3 col = mix(uHot, uCool, t) * arms * dop * (1.0 - 0.35 * t);
-  col *= 1.7; // HDR 推亮 → 柔和辉光
+  col *= 0.92; // 克制亮度，清晰展现吸积盘螺旋纹路而不刺眼
   gl_FragColor = vec4(col, edge * uOpacity);
 }
 `;
@@ -101,8 +101,8 @@ void main() {
   float r = length(c) * 2.0;
   float ring = exp(-pow((r - 0.62) / 0.05, 2.0));
   float glow = exp(-pow((r - 0.62) / 0.16, 2.0)) * 0.25;
-  vec3 col = uColor * (ring * 1.5 + glow);
-  gl_FragColor = vec4(col, (ring + glow) * uOpacity);
+  vec3 col = uColor * (ring * 0.95 + glow * 0.14);
+  gl_FragColor = vec4(col, (ring + glow * 0.4) * uOpacity);
 }
 `;
 
@@ -180,7 +180,7 @@ export const GravityWell3DLab: FC<LabRuntimeProps> = (props) => {
 
       /* ── 语义色（随 surface 切换） ── */
       const palette = () => ({
-        bg: cur.surface === 'dark-window' ? '#090D16' : '#FFFFFF',
+        bg: cur.surface === 'dark-window' ? '#09090B' : '#FFFFFF',
         field: semanticColor('field', cur.surface),
         kin: semanticColor('kinematics', cur.surface),
         neutral: semanticColor('neutral', cur.surface),
@@ -205,7 +205,7 @@ export const GravityWell3DLab: FC<LabRuntimeProps> = (props) => {
           });
           const c = new EC.EffectComposer(renderer, composerTarget);
           const rp = new RP.RenderPass(scene, camera);
-          const bp = new UB.UnrealBloomPass(new Three.Vector2(drawSize.x, drawSize.y), 0.3, 0.6, 0.78);
+          const bp = new UB.UnrealBloomPass(new Three.Vector2(drawSize.x, drawSize.y), 0.1, 0.28, 0.92);
           const op = new OP.OutputPass();
           c.addPass(rp);
           c.addPass(bp);
@@ -251,7 +251,7 @@ export const GravityWell3DLab: FC<LabRuntimeProps> = (props) => {
       const gridMat = new Three.LineBasicMaterial({
         vertexColors: true,
         transparent: true,
-        opacity: 0.62,
+        opacity: 0.44,
         depthWrite: false,
         blending: Three.AdditiveBlending
       });
@@ -316,7 +316,7 @@ export const GravityWell3DLab: FC<LabRuntimeProps> = (props) => {
         map: glowTex,
         color: pal.energy,
         transparent: true,
-        opacity: 0.4,
+        opacity: 0.18,
         depthWrite: false,
         blending: Three.AdditiveBlending
       });
@@ -329,7 +329,7 @@ export const GravityWell3DLab: FC<LabRuntimeProps> = (props) => {
           uTime: { value: 0 },
           uInner: { value: 1.7 },
           uOuter: { value: 4.6 },
-          uOpacity: { value: 0.9 },
+          uOpacity: { value: 0.66 },
           uSpin: { value: 1.1 },
           uDoppler: { value: 0.45 },
           uHot: { value: new Three.Color(pal.acc) },
@@ -356,7 +356,7 @@ export const GravityWell3DLab: FC<LabRuntimeProps> = (props) => {
       const ringMat = new Three.ShaderMaterial({
         uniforms: {
           uColor: { value: new Three.Color('#FFF2D0') },
-          uOpacity: { value: 0.55 }
+          uOpacity: { value: 0.36 }
         },
         vertexShader: RING_VERT,
         fragmentShader: RING_FRAG,
@@ -466,12 +466,12 @@ export const GravityWell3DLab: FC<LabRuntimeProps> = (props) => {
               map: glowTex,
               color: pal.field,
               transparent: true,
-              opacity: 0.95,
+              opacity: 0.52,
               depthWrite: false,
               blending: Three.AdditiveBlending
             });
             const pulse = new Three.Sprite(pulseMat);
-            pulse.scale.setScalar(0.6);
+            pulse.scale.setScalar(0.42);
             scene.add(line, pulse);
             ray = { line, mat, pts, pulse, pulseMat };
             rays.push(ray);
@@ -520,17 +520,17 @@ export const GravityWell3DLab: FC<LabRuntimeProps> = (props) => {
         scene.background = new Three.Color(pal.bg);
         const isDark = cur.surface === 'dark-window';
         gridMat.blending = isDark ? Three.AdditiveBlending : Three.NormalBlending;
-        gridMat.opacity = isDark ? 0.62 : 0.5;
+        gridMat.opacity = isDark ? 0.44 : 0.48;
         centerMat.color.set(isDark ? '#07080C' : pal.neutral);
         centerGlowMat.color.set(pal.energy);
         centerGlowMat.blending = isDark ? Three.AdditiveBlending : Three.NormalBlending;
-        centerGlowMat.opacity = isDark ? 0.4 : 0.5;
+        centerGlowMat.opacity = isDark ? 0.18 : 0.24;
         diskMat.uniforms.uHot.value.set(pal.acc);
         diskMat.uniforms.uCool.value.set(pal.force);
-        diskMat.uniforms.uOpacity.value = isDark ? 0.9 : 0.8;
+        diskMat.uniforms.uOpacity.value = isDark ? 0.66 : 0.65;
         diskMat.blending = isDark ? Three.AdditiveBlending : Three.NormalBlending;
         ringMat.uniforms.uColor.value.set(isDark ? '#FFF2D0' : pal.neutral);
-        ringMat.uniforms.uOpacity.value = isDark ? 0.55 : 0.4;
+        ringMat.uniforms.uOpacity.value = isDark ? 0.36 : 0.34;
         ringMat.blending = isDark ? Three.AdditiveBlending : Three.NormalBlending;
         orbitMat.color.set(pal.neutral);
         planetMat.color.set(pal.kin);
@@ -552,8 +552,8 @@ export const GravityWell3DLab: FC<LabRuntimeProps> = (props) => {
         const massHi = h === 'M' || h === 'mass';
         const vHi = h === 'v' || h === 'speed';
         const eHi = h === 'e' || h === 'ecc';
-        centerGlowMat.opacity = (cur.surface === 'dark-window' ? 0.4 : 0.5) + (massHi ? 0.4 : 0);
-        ringMat.uniforms.uOpacity.value = (cur.surface === 'dark-window' ? 0.55 : 0.4) + (massHi ? 0.3 : 0);
+        centerGlowMat.opacity = (cur.surface === 'dark-window' ? 0.18 : 0.24) + (massHi ? 0.18 : 0);
+        ringMat.uniforms.uOpacity.value = (cur.surface === 'dark-window' ? 0.36 : 0.34) + (massHi ? 0.18 : 0);
         planet.scale.setScalar(vHi ? 1.35 : 1);
         orbitMat.opacity = eHi ? 0.9 : 0.35;
         trailMat.opacity = vHi ? 1 : 0.9;
@@ -582,7 +582,7 @@ export const GravityWell3DLab: FC<LabRuntimeProps> = (props) => {
         center.scale.setScalar(cr);
         center.position.set(0, wellY(0, cur.mass) + cr * 0.55, 0);
         centerGlow.position.copy(center.position);
-        centerGlow.scale.setScalar(cr * 6.5);
+        centerGlow.scale.setScalar(cr * 3.8);
         diskGroup.position.copy(center.position);
         diskGroup.scale.setScalar(cr);
         einstein.position.copy(center.position);
@@ -838,7 +838,7 @@ export const GravityWell3DLab: FC<LabRuntimeProps> = (props) => {
     return (
       <div
         className="flex h-full w-full items-center justify-center text-sm"
-        style={{ backgroundColor: dark ? '#090D16' : '#FFFFFF', color: dark ? '#CBD5E1' : '#3F3D38' }}
+        style={{ backgroundColor: dark ? '#09090B' : '#FFFFFF', color: dark ? '#CBD5E1' : '#3F3D38' }}
       >
         当前环境不支持 WebGL，无法渲染引力井。
       </div>
@@ -849,7 +849,7 @@ export const GravityWell3DLab: FC<LabRuntimeProps> = (props) => {
     <div
       ref={rootRef}
       className="relative h-full w-full overflow-hidden"
-      style={{ backgroundColor: dark ? '#090D16' : '#FFFFFF', touchAction: 'none' }}
+      style={{ backgroundColor: dark ? '#09090B' : '#FFFFFF', touchAction: 'none' }}
       role="img"
       aria-label="时空弯曲引力井：质量使测地线网格下陷，中心黑洞吸积盘旋转发光，天体沿椭圆轨道绕行，光线经引力透镜偏折"
     >

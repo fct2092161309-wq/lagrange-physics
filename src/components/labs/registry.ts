@@ -11,7 +11,7 @@ export const PlaceholderLab: React.FC<LabRuntimeProps> = ({ labId, surface }) =>
     'div',
     {
       className: `flex h-full w-full items-center justify-center text-sm ${
-        dark ? 'bg-[#090D16] text-slate-300' : 'bg-white text-zinc-500'
+        dark ? 'bg-[#09090B] text-stone-300' : 'bg-white text-zinc-500'
       }`
     },
     `实验引擎加载中：${labId}`

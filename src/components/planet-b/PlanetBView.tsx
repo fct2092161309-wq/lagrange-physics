@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { AlertTriangle, ArrowDownToLine, ArrowRight, Check, ChevronDown, LayoutGrid, Maximize2, Minimize2, X } from 'lucide-react';
+import { AlertTriangle, ArrowDownToLine, Check, ChevronDown, LayoutGrid, Maximize2, Minimize2, X } from 'lucide-react';
 import type { KnowledgeAtom, TextbookVersionId, VariantProblem } from '../../types/lagrange';
 import { TEXTBOOK_VERSION_MAP, getAtomById, getPlanetBAtoms } from '../../data';
 import { renderLivingLatex } from '../../lib/katexLiving';
@@ -751,26 +751,6 @@ export const PlanetBView: React.FC<PlanetBViewProps> = ({
           </div>
         </section>
       </main>
-
-      {/* 底部虫洞：去星球 A */}
-      <footer className="flex h-8 shrink-0 items-center justify-center border-t" style={{ borderColor: 'var(--b-hairline)' }}>
-        <button
-          type="button"
-          onClick={() => go(`#/a/${atom.id}`)}
-          onMouseEnter={() => preload?.('planet-a')}
-          onFocus={() => preload?.('planet-a')}
-          className="flex items-center gap-2 rounded px-2 py-0.5 text-[12.5px] transition-colors duration-150 hover:text-[var(--b-ink)] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--b-ink)]"
-          style={{ color: 'var(--b-muted)' }}
-        >
-          <svg width="22" height="14" viewBox="0 0 24 14" aria-hidden="true">
-            <line x1="8" y1="7" x2="16" y2="7" stroke="currentColor" strokeWidth="1" opacity="0.35" />
-            <circle cx="6" cy="7" r="3.4" fill="currentColor" />
-            <circle cx="18" cy="7" r="3.4" fill="none" stroke="currentColor" strokeWidth="1.2" />
-          </svg>
-          虫洞 · 去星球 A 看同一知识点的典籍视角
-          <ArrowRight size={14} strokeWidth={1.8} aria-hidden="true" />
-        </button>
-      </footer>
     </div>
   );
 };

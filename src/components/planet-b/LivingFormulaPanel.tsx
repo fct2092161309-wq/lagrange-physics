@@ -1,6 +1,6 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { AlertTriangle, GitBranch, X } from 'lucide-react';
-import type { FormulaDerivationStep, LivingFormulaSpec, PhysicsSemanticRole, SymbolDefinition } from '../../types/lagrange';
+import React, { useCallback, useEffect, useRef } from 'react';
+import { AlertTriangle, X } from 'lucide-react';
+import type { LivingFormulaSpec, PhysicsSemanticRole, SymbolDefinition } from '../../types/lagrange';
 import { SEMANTIC_COLORS } from '../../lib/semantic';
 import { renderLivingLatex } from '../../lib/katexLiving';
 import LivingFormula, { type SymbolTrend } from '../shared/LivingFormula';
@@ -49,19 +49,14 @@ export const LivingFormulaPanel: React.FC<LivingFormulaPanelProps> = ({
   causalSummary
 }) => {
   const stripRef = useRef<HTMLDivElement | null>(null);
-  const treeCloseRef = useRef<HTMLButtonElement | null>(null);
   /* 收起动画期间保留最后一次解码内容，避免 0fr 折叠时内容闪没 */
   const lastSymbolRef = useRef<SymbolDefinition | undefined>(undefined);
 
-  const [treeOpen, setTreeOpen] = useState(false);
-
-  const steps = spec.derivationChain;
   const symbol = selectedSymbol ? spec.symbols.find((s) => s.key === selectedSymbol) : undefined;
   if (symbol) lastSymbolRef.current = symbol;
   const shownSymbol = symbol ?? lastSymbolRef.current;
 
   useEffect(() => {
-    setTreeOpen(false);
     lastSymbolRef.current = undefined;
   }, [spec.id]);
 
@@ -88,80 +83,15 @@ export const LivingFormulaPanel: React.FC<LivingFormulaPanelProps> = ({
     };
   }, [selectedSymbol, closeStrip]);
 
-  /* ── 全屏变形树 ── */
-  useEffect(() => {
-    if (!treeOpen) return;
-    treeCloseRef.current?.focus();
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setTreeOpen(false);
-    };
-    window.addEventListener('keydown', onKey);
-    return () => window.removeEventListener('keydown', onKey);
-  }, [treeOpen]);
-
-  const childrenMap = useMemo(() => {
-    const m = new Map<string, FormulaDerivationStep[]>();
-    for (const s of steps) {
-      if (!s.parentId) continue;
-      const arr = m.get(s.parentId) ?? [];
-      arr.push(s);
-      m.set(s.parentId, arr);
-    }
-    return m;
-  }, [steps]);
-  const roots = steps.filter((s) => !s.parentId || !steps.some((p) => p.id === s.parentId));
-
-  const renderTreeNode = (s: FormulaDerivationStep): React.ReactNode => {
-    const kids = childrenMap.get(s.id) ?? [];
-    const isRoot = !s.parentId || !steps.some((p) => p.id === s.parentId);
-    return (
-      <div className="lfp-tree-item" key={s.id}>
-        <button
-          type="button"
-          onClick={() => setTreeOpen(false)}
-          className="block w-full max-w-[520px] rounded-xl p-4 text-left transition-[background-color,box-shadow] duration-150 hover:bg-[var(--surface-2)] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--b-ink)]"
-          style={{
-            backgroundColor: 'var(--b-surface)',
-            boxShadow: isRoot
-              ? 'inset 0 0 0 1.5px var(--brand), inset 0 1px 0 rgba(255,255,255,0.08)'
-              : 'inset 0 0 0 1px var(--hairline), inset 0 1px 0 rgba(255,255,255,0.06)'
-          }}
-        >
-          <span className="block text-[14.5px] font-medium leading-5">{s.title}</span>
-          <span
-            className="lfp-eq mt-1.5 block overflow-hidden text-[14px]"
-            style={{ color: 'var(--b-ink)' }}
-            dangerouslySetInnerHTML={{ __html: renderLivingLatex(s.latex, true) }}
-          />
-          <span className="mt-1.5 block text-[13.5px] leading-5" style={{ color: 'var(--b-muted)' }}>{s.condition}</span>
-          {s.cueWords.length > 0 && (
-            <span className="mt-2 flex flex-wrap gap-1.5">
-              {s.cueWords.map((w) => (
-                <span key={w} className="rounded-full px-2 py-px text-[13px] leading-5" style={{ backgroundColor: 'var(--surface-2)', color: 'var(--b-muted)' }}>
-                  {w}
-                </span>
-              ))}
-            </span>
-          )}
-          <span className="mt-2 block text-[13.5px] leading-[1.65]" style={{ color: 'var(--b-muted)' }}>{s.explanation}</span>
-        </button>
-        {kids.length > 0 && <div className="lfp-tree-kids ml-5 mt-3 space-y-3 border-l pl-5" style={{ borderColor: 'var(--b-hairline)' }}>{kids.map(renderTreeNode)}</div>}
-      </div>
-    );
-  };
-
   return (
     <section aria-label={`活公式解剖台：${spec.name}`} className="relative shrink-0 px-6 pt-3.5">
       <style>{`
-        .lfp-eq .katex-display { margin: 0.15em 0; }
         .lfp-specimen-formula .living-formula { padding: 4px 4px 6px; }
         .lfp-decode { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 240ms ${EASE_OUT}; }
         .lfp-decode[data-open='true'] { grid-template-rows: 1fr; }
         .lfp-decode-inner { min-height: 0; overflow: hidden; }
         .lfp-decode-body { opacity: 0; transform: translateY(-4px); transition: opacity 200ms ${EASE_OUT}, transform 240ms ${EASE_OUT}; }
         .lfp-decode[data-open='true'] .lfp-decode-body { opacity: 1; transform: translateY(0); }
-        .lfp-tree-kids > .lfp-tree-item { position: relative; }
-        .lfp-tree-kids > .lfp-tree-item::before { content: ''; position: absolute; left: -20px; top: 24px; width: 20px; height: 1px; background: var(--b-hairline); }
       `}</style>
 
       {/* 建筑感细线标本板（严格去 AI 味：无左侧 3px 彩条、无装饰玻璃模糊、无假高光） */}
@@ -172,7 +102,7 @@ export const LivingFormulaPanel: React.FC<LivingFormulaPanelProps> = ({
           borderColor: 'var(--hairline)'
         }}
       >
-        {/* 顶部单行：公式名 + 适用条件 + 右侧紧凑图例与变形树按钮 */}
+        {/* 顶部单行：公式名 + 适用条件 + 右侧紧凑图例 */}
         <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5 px-4 pt-3">
           <div className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
             <h2 className="m-0 text-[15px] font-semibold leading-5">{spec.name}</h2>
@@ -183,24 +113,13 @@ export const LivingFormulaPanel: React.FC<LivingFormulaPanelProps> = ({
               {spec.conditionBadge}
             </span>
           </div>
-          <div className="flex shrink-0 items-center gap-2.5">
-            <div role="group" aria-label="物理语义色图例" className="hidden items-center gap-2.5 xl:flex">
-              {LEGEND_ROLES.map(({ role, short }) => (
-                <span key={role} className="flex items-center gap-1 text-[11.5px]" style={{ color: 'var(--muted)' }} title={SEMANTIC_COLORS[role].label}>
-                  <span aria-hidden="true" className="h-[5.5px] w-[5.5px] rounded-full" style={{ backgroundColor: `var(--eq-${role})` }} />
-                  {short}
-                </span>
-              ))}
-            </div>
-            <button
-              type="button"
-              onClick={() => setTreeOpen(true)}
-              className="inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-[12px] font-medium transition-[background-color,color,transform] duration-150 hover:bg-[var(--surface-2)] hover:text-[var(--ink)] active:scale-[0.96] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--b-ink)]"
-              style={{ color: 'var(--brand)', backgroundColor: 'var(--brand-soft)', transitionTimingFunction: EASE_OUT }}
-            >
-              <GitBranch size={12} strokeWidth={1.9} aria-hidden="true" />
-              变形树
-            </button>
+          <div role="group" aria-label="物理语义色图例" className="hidden shrink-0 items-center gap-2.5 xl:flex">
+            {LEGEND_ROLES.map(({ role, short }) => (
+              <span key={role} className="flex items-center gap-1 text-[11.5px]" style={{ color: 'var(--muted)' }} title={SEMANTIC_COLORS[role].label}>
+                <span aria-hidden="true" className="h-[5.5px] w-[5.5px] rounded-full" style={{ backgroundColor: `var(--eq-${role})` }} />
+                {short}
+              </span>
+            ))}
           </div>
         </div>
 
@@ -291,34 +210,6 @@ export const LivingFormulaPanel: React.FC<LivingFormulaPanelProps> = ({
           </div>
         </div>
       </div>
-
-      {/* 全屏变形树浮层（舒展节点与层级） */}
-      {treeOpen && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-label={`完整变形树：${spec.name}`}
-          className="fixed inset-0 z-[70] flex flex-col"
-          style={{ backgroundColor: 'var(--bg)', color: 'var(--ink)' }}
-        >
-          <div className="flex h-14 shrink-0 items-center justify-between border-b px-6" style={{ borderColor: 'var(--b-hairline)' }}>
-            <h2 className="m-0 text-[17px] font-semibold">变形树 · {spec.name}</h2>
-            <button
-              ref={treeCloseRef}
-              type="button"
-              aria-label="关闭变形树"
-              onClick={() => setTreeOpen(false)}
-              className="grid h-8 w-8 place-items-center rounded-full transition-[background-color,transform] duration-150 hover:bg-[var(--surface-2)] active:scale-[0.94] focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-[var(--b-ink)]"
-              style={{ color: 'var(--b-muted)', transitionTimingFunction: EASE_OUT }}
-            >
-              <X size={16} strokeWidth={1.8} />
-            </button>
-          </div>
-          <div className="flex-1 overflow-y-auto p-6 sm:p-8">
-            <div className="mx-auto max-w-[820px] space-y-4">{roots.map(renderTreeNode)}</div>
-          </div>
-        </div>
-      )}
     </section>
   );
 };

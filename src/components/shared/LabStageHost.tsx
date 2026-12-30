@@ -29,6 +29,58 @@ function digitsOf(p: LabParamSpec): number {
   return Math.min(3, (String(p.step).split('.')[1] ?? '').length);
 }
 
+interface ResolvedToggle {
+  title: string;
+  options: { value: number; label: string }[];
+}
+
+/** 识别枚举 / 开关 / 小整数档位参数，自动渲染为分段切换按钮，替代冗余拖条 */
+function resolveParamToggle(spec: LabParamSpec): ResolvedToggle | null {
+  if (spec.options && spec.options.length > 0) {
+    return { title: spec.label, options: spec.options };
+  }
+  if (spec.step !== 1 || !Number.isInteger(spec.min) || !Number.isInteger(spec.max)) return null;
+  const count = spec.max - spec.min + 1;
+  if (count < 2 || count > 6) return null;
+
+  const stripKey = (s: string) => s.replace(new RegExp(`\\s+${spec.key}$`, 'i'), '').trim();
+  const parenMatch = spec.label.match(/^(.*?)[（(]([^）)]+)[）)]\s*$/);
+  if (parenMatch) {
+    const rawTitle = stripKey(parenMatch[1].trim());
+    const parts = parenMatch[2]
+      .split(/[/,，]/)
+      .map((s) => s.trim())
+      .filter(Boolean);
+    const parsed: { value: number; label: string }[] = [];
+    for (const part of parts) {
+      const m = part.match(/^(-?\d+)\s*[=:：]?\s*(.+)$/);
+      if (m) {
+        const val = Number(m[1]);
+        const lbl = m[2].trim();
+        if (val >= spec.min && val <= spec.max && lbl) {
+          parsed.push({ value: val, label: lbl });
+        }
+      }
+    }
+    if (parsed.length === count) {
+      return { title: rawTitle || spec.label, options: parsed };
+    }
+  }
+
+  const cleanTitle = stripKey(spec.label);
+  const options: { value: number; label: string }[] = [];
+  for (let val = spec.min; val <= spec.max; val++) {
+    const lbl =
+      spec.key === 'nLevel'
+        ? `n=${val}`
+        : spec.unit
+          ? `${val}${spec.unit}`
+          : String(val);
+    options.push({ value: val, label: lbl });
+  }
+  return { title: cleanTitle || spec.label, options };
+}
+
 /** 精密仪器风参数数值框：支持点击手填精确数值，回车/失焦限幅生效 */
 const ParamNumberInput: React.FC<{
   spec: LabParamSpec;
@@ -420,7 +472,7 @@ export const LabStageHost: React.FC<LabStageHostProps> = ({
           <div
             role="group"
             aria-label="实验参数"
-            className="grid gap-x-5 gap-y-1.5 px-3.5 py-2.5"
+            className="grid gap-x-5 gap-y-2 px-3.5 py-2.5"
             style={{ gridTemplateColumns: `repeat(${cols}, minmax(0, 1fr))` }}
           >
             {params.map((p) => {
@@ -428,6 +480,59 @@ export const LabStageHost: React.FC<LabStageHostProps> = ({
               const accent = dark ? entry.dark : entry.light;
               const soft = dark ? entry.softDark : entry.softLight;
               const v = values[p.key] ?? p.defaultValue;
+              const toggle = resolveParamToggle(p);
+
+              if (toggle) {
+                const totalChars = toggle.options.reduce((sum, o) => sum + o.label.length, 0);
+                const spanWide = cols >= 2 && (toggle.options.length >= 4 || totalChars >= 9);
+                return (
+                  <div
+                    key={p.key}
+                    className={`min-w-0 ${spanWide ? 'col-span-2' : ''}`}
+                  >
+                    <div className="mb-1 flex items-center justify-between gap-2">
+                      <span
+                        className="truncate text-[12px] font-medium leading-4"
+                        style={{ color: 'var(--muted)' }}
+                      >
+                        {toggle.title}
+                      </span>
+                    </div>
+                    <div
+                      role="radiogroup"
+                      aria-label={toggle.title}
+                      className="flex flex-wrap gap-1 rounded-[5px] border p-0.5"
+                      style={{
+                        borderColor: 'var(--hairline)',
+                        backgroundColor: 'var(--bg)'
+                      }}
+                    >
+                      {toggle.options.map((opt) => {
+                        const activeOpt = Math.round(v) === opt.value;
+                        return (
+                          <button
+                            key={opt.value}
+                            type="button"
+                            role="radio"
+                            aria-checked={activeOpt}
+                            onClick={() => onParamChange(p.key, opt.value)}
+                            className="min-w-0 flex-1 whitespace-nowrap rounded-[3px] px-1.5 py-1 text-[11.5px] leading-4 transition-colors duration-150 active:scale-[0.98]"
+                            style={{
+                              backgroundColor: activeOpt ? soft : 'transparent',
+                              color: activeOpt ? accent : 'var(--muted)',
+                              fontWeight: activeOpt ? 600 : 500,
+                              boxShadow: activeOpt ? `inset 0 0 0 1px ${accent}` : 'none'
+                            }}
+                          >
+                            {opt.label}
+                          </button>
+                        );
+                      })}
+                    </div>
+                  </div>
+                );
+              }
+
               const text = `${v.toFixed(digitsOf(p))} ${p.unit}`.trim();
               return (
                 <div key={p.key} className="min-w-0">

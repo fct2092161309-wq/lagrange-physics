@@ -690,7 +690,7 @@ export const DoubleSlitQuantumLab: FC<LabRuntimeProps> = ({
     <div
       ref={rootRef}
       className="relative h-full w-full overflow-hidden"
-      style={{ backgroundColor: dark ? '#090D16' : '#FFFFFF', touchAction: 'none' }}
+      style={{ backgroundColor: dark ? '#09090B' : '#FFFFFF', touchAction: 'none' }}
     >
       <canvas
         ref={canvasRef}

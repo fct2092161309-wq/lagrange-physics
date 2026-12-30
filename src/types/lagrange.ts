@@ -137,6 +137,11 @@ export interface LivingFormulaSpec {
   causalRules: CausalTrendRule[];
 }
 
+export interface LabParamOption {
+  value: number;
+  label: string;
+}
+
 export interface LabParamSpec {
   key: string;
   label: string;
@@ -148,6 +153,7 @@ export interface LabParamSpec {
   defaultValue: number;
   unit: string;
   digits?: number;
+  options?: LabParamOption[];
 }
 
 export interface VariantProblem {

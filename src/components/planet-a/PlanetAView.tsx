@@ -259,16 +259,6 @@ const AtomCatalogDrawer: React.FC<{
           </button>
         </div>
         <div className="min-h-0 flex-1 overflow-y-auto pb-4">
-          <button
-            type="button"
-            onClick={() => onGo('#/a')}
-            className="flex w-full items-center gap-2.5 border-b px-4 py-2.5 text-left text-[15px] font-medium transition-colors duration-100 hover:bg-[var(--surface-2)] focus-visible:bg-[var(--surface-2)] focus-visible:outline-none"
-            style={{ borderColor: 'var(--a-hairline)', color: 'var(--a-brand)' }}
-          >
-            <Compass size={15} strokeWidth={1.7} aria-hidden="true" />
-            3D 物理星海
-            <ArrowRight size={14} strokeWidth={1.8} aria-hidden="true" className="ml-auto" style={{ color: 'var(--a-muted)' }} />
-          </button>
           {DOMAIN_LANES.map((lane) => {
             const items = ATOMS.filter((a) => a.domain === lane.id);
             if (items.length === 0) return null;
@@ -382,7 +372,6 @@ export const PlanetAView: React.FC<PlanetAViewProps> = ({
     catalogBtnRef.current?.focus();
   }, []);
 
-  const wormholeTarget = resolveWormholeTarget(atom, 'planet-b');
   const figures = (atom?.figureIds ?? []).map(getFigureById).filter(Boolean) as HistoricalFigure[];
   const events = atom ? EVENTS.filter((ev) => ev.atomId === atom.id) : [];
   const content = atom?.planetA;
@@ -414,27 +403,6 @@ export const PlanetAView: React.FC<PlanetAViewProps> = ({
       </div>
     );
   });
-
-  const wormhole = atom && (
-    <footer className="border-t px-5 py-10" style={{ borderColor: 'var(--a-hairline)' }}>
-      <button
-        type="button"
-        onClick={() => go(wormholeTarget ? `#/b/${wormholeTarget}` : '#/b')}
-        onMouseEnter={() => preload?.('planet-b')}
-        onFocus={() => preload?.('planet-b')}
-        className="mx-auto flex w-full max-w-[560px] items-center justify-center gap-2.5 rounded-[4px] border px-5 py-3 text-[14.5px] transition-colors duration-150 hover:bg-[var(--surface-2)] active:scale-[0.99] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--a-ink)]"
-        style={{ backgroundColor: 'var(--a-surface)', borderColor: 'var(--a-hairline)' }}
-      >
-        <svg width="22" height="14" viewBox="0 0 24 14" aria-hidden="true">
-          <line x1="8" y1="7" x2="16" y2="7" stroke="currentColor" strokeWidth="1" opacity="0.35" />
-          <circle cx="6" cy="7" r="3.4" fill="none" stroke="currentColor" strokeWidth="1.2" />
-          <circle cx="18" cy="7" r="3.4" fill="currentColor" />
-        </svg>
-        虫洞 · 去星球 B 看同一知识点的应试精研
-        <ArrowRight size={15} strokeWidth={1.8} aria-hidden="true" />
-      </button>
-    </footer>
-  );
 
   /* ── 空态：知识原子尚未入库 ── */
   if (!atom || !content) {
@@ -794,8 +762,6 @@ export const PlanetAView: React.FC<PlanetAViewProps> = ({
             })}
           </div>
         </section>
-
-        {wormhole}
       </div>
 
       {note && <FigureNoteCard note={note} onClose={closeNote} onGo={(h) => { closeNote(); go(h); }} />}

@@ -51,7 +51,7 @@ void main() {
   float soft = 1.0 - edge * edge;
   float packet = exp(-pow((vX - uPacketX) / uPacketSigma, 2.0));
   float shimmer = 0.85 + 0.15 * sin(vX * 3.0 - uTime * 4.0);
-  vec3 col = uColor * (0.55 + 1.7 * packet) * soft * shimmer;
+  vec3 col = uColor * (0.42 + 0.65 * packet) * soft * shimmer;
   float alpha = soft * uOpacity * (0.5 + 0.5 * packet);
   gl_FragColor = vec4(col, alpha);
 }
@@ -128,7 +128,7 @@ export const EmWave3DLab: FC<LabRuntimeProps> = (props) => {
       controls.update();
 
       const palette = () => ({
-        bg: cur.surface === 'dark-window' ? '#090D16' : '#FFFFFF',
+        bg: cur.surface === 'dark-window' ? '#09090B' : '#FFFFFF',
         force: semanticColor('force', cur.surface),
         kin: semanticColor('kinematics', cur.surface),
         energy: semanticColor('energy', cur.surface),
@@ -151,7 +151,7 @@ export const EmWave3DLab: FC<LabRuntimeProps> = (props) => {
           });
           const c = new EC.EffectComposer(renderer, composerTarget);
           const rp = new RP.RenderPass(scene, camera);
-          const bp = new UB.UnrealBloomPass(new Three.Vector2(drawSize.x, drawSize.y), 0.3, 0.65, 0.78);
+          const bp = new UB.UnrealBloomPass(new Three.Vector2(drawSize.x, drawSize.y), 0.09, 0.26, 0.92);
           const op = new OP.OutputPass();
           c.addPass(rp);
           c.addPass(bp);
@@ -263,7 +263,7 @@ export const EmWave3DLab: FC<LabRuntimeProps> = (props) => {
         const mat = new Three.ShaderMaterial({
           uniforms: {
             uColor: { value: new Three.Color(color) },
-            uOpacity: { value: 0.5 },
+            uOpacity: { value: 0.34 },
             uPacketX: { value: 0 },
             uPacketSigma: { value: PACKET_SIGMA },
             uTime: { value: 0 }
@@ -302,12 +302,12 @@ export const EmWave3DLab: FC<LabRuntimeProps> = (props) => {
         map: glowTex,
         color: pal.energy,
         transparent: true,
-        opacity: 0.9,
+        opacity: 0.46,
         depthWrite: false,
         blending: Three.AdditiveBlending
       });
       const photon = new Three.Sprite(photonMat);
-      photon.scale.setScalar(0.85);
+      photon.scale.setScalar(0.52);
       scene.add(photon);
 
       /* ── λ / A 标注 ── */
@@ -503,8 +503,8 @@ export const EmWave3DLab: FC<LabRuntimeProps> = (props) => {
         bEnvMat.color.set(pal.kin);
         eRibbon.mat.uniforms.uColor.value.set(pal.force);
         bRibbon.mat.uniforms.uColor.value.set(pal.kin);
-        eRibbon.mat.uniforms.uOpacity.value = isDark ? 0.5 : 0.4;
-        bRibbon.mat.uniforms.uOpacity.value = isDark ? 0.45 : 0.36;
+        eRibbon.mat.uniforms.uOpacity.value = isDark ? 0.34 : 0.32;
+        bRibbon.mat.uniforms.uOpacity.value = isDark ? 0.3 : 0.28;
         eRibbon.mat.blending = isDark ? Three.AdditiveBlending : Three.NormalBlending;
         bRibbon.mat.blending = isDark ? Three.AdditiveBlending : Three.NormalBlending;
         photonMat.color.set(pal.energy);
@@ -525,8 +525,8 @@ export const EmWave3DLab: FC<LabRuntimeProps> = (props) => {
         axisMat.opacity = h === 'S' ? 0.95 : 0.5;
         bracketMat.opacity = h === 'lambda' || h === 'wavelength' || h === 'A' || h === 'amplitude' ? 1 : 0.65;
         const isDark = cur.surface === 'dark-window';
-        eRibbon.mat.uniforms.uOpacity.value = (isDark ? 0.5 : 0.4) + (h === 'E' ? 0.2 : 0);
-        bRibbon.mat.uniforms.uOpacity.value = (isDark ? 0.45 : 0.36) + (h === 'B' ? 0.2 : 0);
+        eRibbon.mat.uniforms.uOpacity.value = (isDark ? 0.34 : 0.32) + (h === 'E' ? 0.16 : 0);
+        bRibbon.mat.uniforms.uOpacity.value = (isDark ? 0.3 : 0.28) + (h === 'B' ? 0.16 : 0);
         for (const { e, b } of arrows) {
           (e.line.material as THREE.LineBasicMaterial).opacity = h === 'E' ? 1 : 0.9;
           (e.cone.material as THREE.MeshBasicMaterial).opacity = h === 'E' ? 1 : 0.9;
@@ -746,7 +746,7 @@ export const EmWave3DLab: FC<LabRuntimeProps> = (props) => {
     return (
       <div
         className="flex h-full w-full items-center justify-center text-sm"
-        style={{ backgroundColor: dark ? '#090D16' : '#FFFFFF', color: dark ? '#CBD5E1' : '#3F3D38' }}
+        style={{ backgroundColor: dark ? '#09090B' : '#FFFFFF', color: dark ? '#CBD5E1' : '#3F3D38' }}
       >
         当前环境不支持 WebGL，无法渲染电磁波。
       </div>
@@ -757,7 +757,7 @@ export const EmWave3DLab: FC<LabRuntimeProps> = (props) => {
     <div
       ref={rootRef}
       className="relative h-full w-full overflow-hidden"
-      style={{ backgroundColor: dark ? '#090D16' : '#FFFFFF', touchAction: 'none' }}
+      style={{ backgroundColor: dark ? '#09090B' : '#FFFFFF', touchAction: 'none' }}
       role="img"
       aria-label="三维电磁波：电场与磁场正交振荡，发光丝带与光子波包沿传播轴前进，支持线偏振与圆偏振"
     >

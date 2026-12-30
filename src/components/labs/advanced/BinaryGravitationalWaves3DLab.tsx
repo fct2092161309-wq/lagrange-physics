@@ -51,7 +51,7 @@ void main() {
   float h = hMax * (2.4 / (r + 2.4)) * cos(2.0 * phi - 2.0 * uOmega * tRet) * fade;
   pos.y = h;
   float bright = 0.3 + 0.7 * clamp(abs(h) / max(hMax, 1e-4), 0.0, 1.0);
-  vColor = (h >= 0.0 ? uPlus : uMinus) * bright * (0.8 + 0.6 * bright);
+  vColor = (h >= 0.0 ? uPlus : uMinus) * bright * 0.85;
   gl_Position = projectionMatrix * modelViewMatrix * vec4(pos, 1.0);
 }
 `;
@@ -105,7 +105,7 @@ void main() {
   float dop = 1.0 + uDoppler * cos(ang);
   float edge = smoothstep(0.0, 0.10, t) * (1.0 - smoothstep(0.80, 1.0, t));
   vec3 col = mix(uHot, uCool, t) * arms * dop * (1.0 - 0.35 * t);
-  col *= 1.7;
+  col *= 0.92;
   gl_FragColor = vec4(col, edge * uOpacity);
 }
 `;
@@ -180,7 +180,7 @@ export const BinaryGravitationalWaves3DLab: FC<LabRuntimeProps> = (props) => {
       controls.update();
 
       const palette = () => ({
-        bg: cur.surface === 'dark-window' ? '#090D16' : '#FFFFFF',
+        bg: cur.surface === 'dark-window' ? '#09090B' : '#FFFFFF',
         field: semanticColor('field', cur.surface),
         energy: semanticColor('energy', cur.surface),
         acc: semanticColor('acceleration', cur.surface),
@@ -204,7 +204,7 @@ export const BinaryGravitationalWaves3DLab: FC<LabRuntimeProps> = (props) => {
           });
           const c = new EC.EffectComposer(renderer, composerTarget);
           const rp = new RP.RenderPass(scene, camera);
-          const bp = new UB.UnrealBloomPass(new Three.Vector2(drawSize.x, drawSize.y), 0.3, 0.7, 0.78);
+          const bp = new UB.UnrealBloomPass(new Three.Vector2(drawSize.x, drawSize.y), 0.1, 0.28, 0.92);
           const op = new OP.OutputPass();
           c.addPass(rp);
           c.addPass(bp);
@@ -270,7 +270,7 @@ export const BinaryGravitationalWaves3DLab: FC<LabRuntimeProps> = (props) => {
           uExt: { value: GRID_EXT },
           uPlus: { value: new Three.Color(pal.field) },
           uMinus: { value: new Three.Color(pal.energy) },
-          uOpacity: { value: 0.6 }
+          uOpacity: { value: 0.46 }
         },
         vertexShader: GRID_VERT,
         fragmentShader: GRID_FRAG,
@@ -321,12 +321,12 @@ export const BinaryGravitationalWaves3DLab: FC<LabRuntimeProps> = (props) => {
           map: glowTex,
           color: pal.energy,
           transparent: true,
-          opacity: 0.7,
+          opacity: 0.22,
           depthWrite: false,
           blending: Three.AdditiveBlending
         });
         const glow = new Three.Sprite(glowMat);
-        glow.scale.setScalar(radius * 5.6);
+        glow.scale.setScalar(radius * 3.2);
         group.add(glow);
 
         const diskMat = new Three.ShaderMaterial({
@@ -334,7 +334,7 @@ export const BinaryGravitationalWaves3DLab: FC<LabRuntimeProps> = (props) => {
             uTime: { value: 0 },
             uInner: { value: 1.7 },
             uOuter: { value: 4.6 },
-            uOpacity: { value: 0.85 },
+            uOpacity: { value: 0.64 },
             uSpin: { value: 1.3 },
             uDoppler: { value: 0.45 },
             uHot: { value: new Three.Color(pal.acc) },
@@ -438,7 +438,7 @@ export const BinaryGravitationalWaves3DLab: FC<LabRuntimeProps> = (props) => {
         const isDark = cur.surface === 'dark-window';
         gridMat.uniforms.uPlus.value.set(pal.field);
         gridMat.uniforms.uMinus.value.set(pal.energy);
-        gridMat.uniforms.uOpacity.value = isDark ? 0.6 : 0.5;
+        gridMat.uniforms.uOpacity.value = isDark ? 0.46 : 0.44;
         gridMat.blending = isDark ? Three.AdditiveBlending : Three.NormalBlending;
         orbitMat.color.set(pal.neutral);
         crossMat.color.set(pal.neutral);
@@ -447,7 +447,7 @@ export const BinaryGravitationalWaves3DLab: FC<LabRuntimeProps> = (props) => {
           bh.glowMat.blending = isDark ? Three.AdditiveBlending : Three.NormalBlending;
           bh.diskMat.uniforms.uHot.value.set(pal.acc);
           bh.diskMat.uniforms.uCool.value.set(pal.force);
-          bh.diskMat.uniforms.uOpacity.value = isDark ? 0.85 : 0.75;
+          bh.diskMat.uniforms.uOpacity.value = isDark ? 0.64 : 0.62;
           bh.diskMat.blending = isDark ? Three.AdditiveBlending : Three.NormalBlending;
         }
         applyPost();
@@ -455,10 +455,10 @@ export const BinaryGravitationalWaves3DLab: FC<LabRuntimeProps> = (props) => {
 
       const applyHighlight = () => {
         const h = cur.highlighted;
-        gridMat.uniforms.uOpacity.value = (cur.surface === 'dark-window' ? 0.6 : 0.5) + (h === 'h' || h === 'amp' ? 0.25 : 0);
+        gridMat.uniforms.uOpacity.value = (cur.surface === 'dark-window' ? 0.46 : 0.44) + (h === 'h' || h === 'amp' ? 0.18 : 0);
         orbitMat.opacity = h === 'omega' || h === 'q' || h === 'qRatio' ? 0.85 : 0.3;
-        bh1.glow.scale.setScalar(bh1.radius * (h === 'm1' ? 7 : 5.6));
-        bh2.glow.scale.setScalar(bh2.radius * (h === 'm2' || h === 'q' || h === 'qRatio' ? 7 : 5.6));
+        bh1.glow.scale.setScalar(bh1.radius * (h === 'm1' ? 4.2 : 3.2));
+        bh2.glow.scale.setScalar(bh2.radius * (h === 'm2' || h === 'q' || h === 'qRatio' ? 4.2 : 3.2));
       };
 
       const updateHud = () => {
@@ -697,7 +697,7 @@ export const BinaryGravitationalWaves3DLab: FC<LabRuntimeProps> = (props) => {
     return (
       <div
         className="flex h-full w-full items-center justify-center text-sm"
-        style={{ backgroundColor: dark ? '#090D16' : '#FFFFFF', color: dark ? '#CBD5E1' : '#3F3D38' }}
+        style={{ backgroundColor: dark ? '#09090B' : '#FFFFFF', color: dark ? '#CBD5E1' : '#3F3D38' }}
       >
         当前环境不支持 WebGL，无法渲染双黑洞引力波。
       </div>
@@ -708,7 +708,7 @@ export const BinaryGravitationalWaves3DLab: FC<LabRuntimeProps> = (props) => {
     <div
       ref={rootRef}
       className="relative h-full w-full overflow-hidden"
-      style={{ backgroundColor: dark ? '#090D16' : '#FFFFFF', touchAction: 'none' }}
+      style={{ backgroundColor: dark ? '#09090B' : '#FFFFFF', touchAction: 'none' }}
       role="img"
       aria-label="双黑洞绕质心旋转，吸积盘转动发光，时空网格上向外传播四极引力波涟漪"
     >
