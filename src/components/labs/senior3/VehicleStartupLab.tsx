@@ -291,7 +291,7 @@ export const VehicleStartupLab: FC<LabRuntimeProps> = ({
       const row2Y = padT + (compact ? 29 : 33);
       const cols = [padL + 2, padL + colW + 2, padL + colW * 2 + 2, padL + colW * 3 + 2];
       const fText = compact ? `f=${(f / 1000).toFixed(1)}k` : `f = ${(f / 1000).toFixed(2)} kN`;
-      const vmText = compact ? `vm=${vm.toFixed(1)}` : `vm = ${vm.toFixed(1)} m/s`;
+      const vmText = compact ? `vₘ=${vm.toFixed(1)}` : `vₘ = ${vm.toFixed(1)} m/s`;
       const vText = compact ? `v=${vCur.toFixed(1)}` : `v = ${vCur.toFixed(1)} m/s`;
       const FText = Number.isFinite(FCur)
         ? compact
@@ -319,229 +319,218 @@ export const VehicleStartupLab: FC<LabRuntimeProps> = ({
       ctx.fill();
       ctx.restore();
 
-      const trackY = sceneBottom - clamp(sceneH * 0.14, 8, 18);
-      const trainH = clamp(sceneH * 0.56, 24, 88);
-      const trainLen = Math.min(clamp(trainH * 3.05, 64, 200), contentW * 0.46);
-      const wheelR = Math.max(4, trainH * 0.14);
-      const bodyBottom = trackY - wheelR * 0.9;
+      const trackY = sceneBottom - clamp(sceneH * 0.16, 10, 18);
+      /* 真实流线型电力动车比例（长高比约 3.6:1，不透明车身绝不透出背景电杆，轮缘精确落于轨顶） */
+      const trainH = clamp(sceneH * 0.36, 22, 42);
+      const trainLen = Math.min(clamp(trainH * 3.8, 96, 196), contentW * 0.44);
+      const wheelR = clamp(trainH * 0.17, 4.2, 7.2);
+      const bogieH = wheelR * 1.15;
+      const bodyBottom = trackY - wheelR * 1.45;
       const bodyTop = bodyBottom - trainH;
       const trainCx = padL + contentW * 0.46;
       const tLeft = trainCx - trainLen * 0.5;
       const tRight = trainCx + trainLen * 0.5;
-      const catenaryY = clamp(
-        bodyTop - clamp(trainH * 0.42, 14, 26),
-        sceneTop + 6,
-        Math.max(sceneTop + 8, bodyTop - 8)
-      );
+      const catenaryY = Math.max(sceneTop + 7, bodyTop - clamp(trainH * 0.42, 12, 20));
       const distance = distanceAt(tPhys);
       const scrollPx = (distance * 6.2) % 100000;
 
       /* 接触网导线 */
       ctx.save();
-      ctx.strokeStyle = rgba(cNeutral, dark ? 0.35 : 0.28);
+      ctx.strokeStyle = rgba(cNeutral, dark ? 0.32 : 0.28);
       ctx.lineWidth = 1.2;
       ctx.beginPath();
       ctx.moveTo(padL + 4, catenaryY);
       ctx.lineTo(width - padR - 4, catenaryY);
       ctx.stroke();
       /* 滚动电杆 */
-      const poleGap = 86;
+      const poleGap = 96;
       const poleOffset = scrollPx % poleGap;
-      ctx.strokeStyle = rgba(cNeutral, dark ? 0.26 : 0.2);
-      ctx.lineWidth = 1.2;
+      ctx.strokeStyle = rgba(cNeutral, dark ? 0.2 : 0.18);
+      ctx.lineWidth = 1.1;
       for (let poleX = padL + 4 - poleOffset; poleX < width - padR; poleX += poleGap) {
         if (poleX < padL + 2) continue;
         ctx.beginPath();
         ctx.moveTo(poleX, catenaryY);
-        ctx.lineTo(poleX, trackY - 2);
+        ctx.lineTo(poleX, trackY - 1);
         ctx.stroke();
         ctx.beginPath();
-        ctx.moveTo(poleX - 7, catenaryY + 2);
-        ctx.lineTo(poleX, catenaryY + 6);
-        ctx.lineTo(poleX + 7, catenaryY + 2);
+        ctx.moveTo(poleX - 6, catenaryY + 2);
+        ctx.lineTo(poleX, catenaryY + 5);
+        ctx.lineTo(poleX + 6, catenaryY + 2);
         ctx.stroke();
       }
       ctx.restore();
 
-      /* 轨道道砟与枕木 */
+      /* 轨道道砟、枕木与钢轨 */
       ctx.save();
-      ctx.fillStyle = dark ? 'rgba(148,163,184,0.13)' : 'rgba(63,61,56,0.09)';
-      rrPath(padL + 2, trackY - 2, contentW - 4, clamp(sceneH * 0.14, 9, 16), 4);
+      ctx.fillStyle = dark ? 'rgba(148,163,184,0.11)' : 'rgba(63,61,56,0.08)';
+      rrPath(padL + 2, trackY, contentW - 4, clamp(sceneH * 0.12, 8, 13), 3);
       ctx.fill();
-      ctx.strokeStyle = rgba(cNeutral, dark ? 0.28 : 0.22);
+      ctx.strokeStyle = rgba(cNeutral, dark ? 0.26 : 0.22);
       ctx.lineWidth = 1;
       const tieGap = 15;
       const tieOffset = scrollPx % tieGap;
       for (let tieX = padL + 4 - tieOffset; tieX < width - padR - 2; tieX += tieGap) {
         if (tieX < padL + 2) continue;
         ctx.beginPath();
-        ctx.moveTo(tieX, trackY - 1);
-        ctx.lineTo(tieX - 2.5, trackY + clamp(sceneH * 0.11, 7, 12));
+        ctx.moveTo(tieX, trackY + 1);
+        ctx.lineTo(tieX - 2, trackY + clamp(sceneH * 0.1, 6, 10));
         ctx.stroke();
       }
-      ctx.strokeStyle = rgba(cNeutral, dark ? 0.62 : 0.55);
-      ctx.lineWidth = 1.5;
+      ctx.strokeStyle = rgba(cNeutral, dark ? 0.7 : 0.62);
+      ctx.lineWidth = 2;
       ctx.beginPath();
       ctx.moveTo(padL + 2, trackY);
       ctx.lineTo(width - padR - 2, trackY);
       ctx.stroke();
       ctx.restore();
 
-      /* 速度尾流 */
+      /* 速度流线尾迹（简洁克制） */
       const speedNorm = clamp(vCur / Math.max(vm, 0.1), 0, 1.1);
-      if (vCur > 0.05) {
+      if (vCur > 0.2) {
         ctx.save();
         ctx.lineCap = 'round';
-        for (let sidx = 0; sidx < 4; sidx++) {
-          const streakY = bodyTop + trainH * (0.22 + sidx * 0.18);
-          const streakLen = clamp((14 + speedNorm * 62) * (1 - sidx * 0.12), 10, 86);
-          const sg = ctx.createLinearGradient(tLeft - streakLen, 0, tLeft, 0);
+        for (let sidx = 0; sidx < 3; sidx++) {
+          const streakY = bodyTop + trainH * (0.28 + sidx * 0.24);
+          const streakLen = clamp((12 + speedNorm * 48) * (1 - sidx * 0.15), 8, 64);
+          const sg = ctx.createLinearGradient(tLeft - streakLen, 0, tLeft - 2, 0);
           sg.addColorStop(0, rgba(cKin, 0));
-          sg.addColorStop(1, rgba(cKin, dark ? 0.55 : 0.38));
+          sg.addColorStop(1, rgba(cKin, dark ? 0.45 : 0.34));
           ctx.strokeStyle = sg;
-          ctx.lineWidth = sidx === 1 ? 2.4 : 1.4;
+          ctx.lineWidth = sidx === 1 ? 1.8 : 1.2;
           ctx.beginPath();
           ctx.moveTo(tLeft - streakLen, streakY);
-          ctx.lineTo(tLeft, streakY);
+          ctx.lineTo(tLeft - 2, streakY);
           ctx.stroke();
         }
         ctx.restore();
       }
 
-      /* 前照灯光锥 */
-      const headY = bodyTop + trainH * 0.5;
-      const beamLen = clamp(trainLen * 0.55, 34, 120);
-      const beamGrad = ctx.createLinearGradient(tRight, 0, tRight + beamLen, 0);
-      beamGrad.addColorStop(0, rgba(cAcc, dark ? 0.4 : 0.26));
-      beamGrad.addColorStop(1, rgba(cAcc, 0));
+      /* 单臂受电弓（简洁真实，顶滑板贴合接触网） */
       ctx.save();
-      ctx.fillStyle = beamGrad;
-      ctx.beginPath();
-      ctx.moveTo(tRight - 3, headY);
-      ctx.lineTo(tRight + beamLen, headY - trainH * 0.26);
-      ctx.lineTo(tRight + beamLen, headY + trainH * 0.26);
-      ctx.closePath();
-      ctx.fill();
-      ctx.restore();
-
-      /* 受电弓 */
-      ctx.save();
-      ctx.strokeStyle = hi('v') ? cKin : rgba(cNeutral, dark ? 0.72 : 0.65);
-      ctx.lineWidth = 1.4;
+      ctx.strokeStyle = rgba(cNeutral, dark ? 0.75 : 0.65);
+      ctx.lineWidth = 1.5;
       ctx.lineJoin = 'round';
-      const pantoBaseY = bodyTop + 1;
+      ctx.lineCap = 'round';
+      const pantoBaseX = tLeft + trainLen * 0.26;
+      const pantoBaseY = bodyTop;
       const pantoTopY = catenaryY + 1;
-      const pantoMidY = (pantoBaseY + pantoTopY) / 2;
-      const pantoCx = tLeft + trainLen * 0.34;
+      const pantoKneeX = pantoBaseX - trainLen * 0.055;
+      const pantoKneeY = (pantoBaseY + pantoTopY) * 0.52;
+      const pantoHeadX = pantoBaseX + trainLen * 0.025;
       ctx.beginPath();
-      ctx.moveTo(pantoCx - trainLen * 0.1, pantoBaseY);
-      ctx.lineTo(pantoCx - trainLen * 0.02, pantoMidY);
-      ctx.lineTo(pantoCx - trainLen * 0.09, pantoTopY);
-      ctx.lineTo(pantoCx + trainLen * 0.09, pantoTopY);
-      ctx.lineTo(pantoCx + trainLen * 0.02, pantoMidY);
-      ctx.lineTo(pantoCx + trainLen * 0.1, pantoBaseY);
+      ctx.moveTo(pantoBaseX, pantoBaseY);
+      ctx.lineTo(pantoKneeX, pantoKneeY);
+      ctx.lineTo(pantoHeadX, pantoTopY);
+      ctx.moveTo(pantoHeadX - 9, pantoTopY);
+      ctx.lineTo(pantoHeadX + 9, pantoTopY);
       ctx.stroke();
       ctx.restore();
 
-      /* 流线车体 */
+      /* 不透明流线型动车车体（彻底遮挡背后电杆，造型端庄利落） */
+      const noseStart = tLeft + trainLen * 0.74;
+      const noseTipY = bodyBottom - trainH * 0.22;
       ctx.save();
-      if (dark) {
-        ctx.shadowColor = cField;
-        ctx.shadowBlur = hi('v') ? 20 : 12;
-      }
-      const bodyGrad = ctx.createLinearGradient(tLeft, bodyTop, tRight, bodyBottom);
-      bodyGrad.addColorStop(0, rgba(cField, dark ? 0.58 : 0.42));
-      bodyGrad.addColorStop(0.55, rgba(cKin, dark ? 0.42 : 0.28));
-      bodyGrad.addColorStop(1, rgba(cField, dark ? 0.2 : 0.16));
+      const bodyGrad = ctx.createLinearGradient(0, bodyTop, 0, bodyBottom);
+      bodyGrad.addColorStop(0, dark ? '#262B33' : '#F4F3EE');
+      bodyGrad.addColorStop(0.65, dark ? '#1A1E24' : '#E5E3DB');
+      bodyGrad.addColorStop(1, dark ? '#12151A' : '#D5D2C8');
       ctx.fillStyle = bodyGrad;
-      ctx.strokeStyle = hi('v') ? cKin : cField;
-      ctx.lineWidth = hi('v') ? 2.8 : 2;
+      ctx.strokeStyle = hi('v') ? cKin : dark ? 'rgba(236,234,228,0.55)' : 'rgba(20,20,19,0.52)';
+      ctx.lineWidth = hi('v') ? 2.2 : 1.5;
       ctx.lineJoin = 'round';
       ctx.beginPath();
-      ctx.moveTo(tLeft, bodyBottom);
-      ctx.lineTo(tLeft, bodyTop + trainH * 0.36);
-      ctx.quadraticCurveTo(tLeft + trainLen * 0.05, bodyTop, tLeft + trainLen * 0.2, bodyTop);
-      ctx.lineTo(tLeft + trainLen * 0.68, bodyTop);
+      ctx.moveTo(tLeft + 4, bodyBottom);
+      ctx.lineTo(tLeft, bodyBottom - 3);
+      ctx.lineTo(tLeft, bodyTop + 5);
+      ctx.quadraticCurveTo(tLeft, bodyTop, tLeft + 6, bodyTop);
+      ctx.lineTo(noseStart, bodyTop);
       ctx.bezierCurveTo(
-        tLeft + trainLen * 0.88,
+        tLeft + trainLen * 0.86,
         bodyTop,
-        tLeft + trainLen * 0.97,
+        tRight,
         bodyTop + trainH * 0.34,
         tRight,
-        bodyBottom
+        noseTipY
       );
+      ctx.quadraticCurveTo(tRight, bodyBottom, tRight - 7, bodyBottom);
       ctx.closePath();
       ctx.fill();
       ctx.stroke();
+
+      /* 车体腰线色带 */
+      ctx.save();
+      ctx.clip();
+      ctx.fillStyle = cField;
+      ctx.globalAlpha = dark ? 0.78 : 0.75;
+      ctx.fillRect(tLeft, bodyTop + trainH * 0.62, trainLen, Math.max(2.5, trainH * 0.1));
+      ctx.restore();
       ctx.restore();
 
-      /* 车身腰线 */
+      /* 驾驶室斜风挡 + 客室车窗 */
       ctx.save();
-      ctx.strokeStyle = rgba(cKin, dark ? 0.85 : 0.72);
-      ctx.lineWidth = Math.max(2, trainH * 0.06);
-      ctx.lineCap = 'round';
-      ctx.beginPath();
-      ctx.moveTo(tLeft + trainLen * 0.03, bodyTop + trainH * 0.67);
-      ctx.lineTo(tLeft + trainLen * 0.94, bodyTop + trainH * 0.67);
-      ctx.stroke();
-      ctx.restore();
-
-      /* 车窗 */
-      ctx.save();
-      ctx.fillStyle = dark ? 'rgba(6,10,18,0.72)' : 'rgba(255,255,255,0.85)';
-      ctx.strokeStyle = rgba(cField, 0.75);
+      const winFill = dark ? '#0B0E13' : '#2C3440';
+      const winStroke = rgba(cNeutral, dark ? 0.35 : 0.3);
+      ctx.fillStyle = winFill;
+      ctx.strokeStyle = winStroke;
       ctx.lineWidth = 1;
-      const winW = trainLen * 0.145;
-      const winH = trainH * 0.29;
-      const winY = bodyTop + trainH * 0.21;
+      const winY = bodyTop + trainH * 0.2;
+      const winH = trainH * 0.3;
+      const winW = trainLen * 0.125;
       for (let widx = 0; widx < 4; widx++) {
-        const wx = tLeft + trainLen * (0.16 + widx * 0.185);
-        rrPath(wx, winY, winW, winH, Math.min(4, winH * 0.32));
+        const wx = tLeft + trainLen * (0.08 + widx * 0.155);
+        rrPath(wx, winY, winW, winH, 2.5);
         ctx.fill();
         ctx.stroke();
       }
-      ctx.restore();
-
-      /* 车头高光与车灯 */
-      ctx.save();
-      ctx.strokeStyle = dark ? 'rgba(255,255,255,0.38)' : 'rgba(255,255,255,0.75)';
-      ctx.lineWidth = 1.2;
+      /* 车头斜风挡 */
       ctx.beginPath();
-      ctx.moveTo(tLeft + trainLen * 0.12, bodyTop + trainH * 0.1);
-      ctx.lineTo(tLeft + trainLen * 0.62, bodyTop + trainH * 0.1);
+      ctx.moveTo(noseStart + 2, winY);
+      ctx.lineTo(tLeft + trainLen * 0.85, winY);
+      ctx.lineTo(tLeft + trainLen * 0.91, winY + winH);
+      ctx.lineTo(noseStart + 2, winY + winH);
+      ctx.closePath();
+      ctx.fill();
       ctx.stroke();
+      /* 车头小号前照灯 */
       ctx.fillStyle = cAcc;
-      if (dark) {
-        ctx.shadowColor = cAcc;
-        ctx.shadowBlur = 12;
-      }
       ctx.beginPath();
-      ctx.arc(tRight - trainLen * 0.045, headY, Math.max(2.2, trainH * 0.07), 0, Math.PI * 2);
+      ctx.arc(tRight - 4.5, noseTipY - 1, 2.1, 0, Math.PI * 2);
       ctx.fill();
       ctx.restore();
 
-      /* 车轮 */
-      const wheelAngle = distanceAt(tPhys) / Math.max(0.4, wheelR * 0.1) + elapsedRef.current * 1.5;
+      /* 转向架与双组钢轮（轮缘精准贴合轨顶 y = trackY，绝不沉入轨道） */
+      const wheelAngle = distanceAt(tPhys) / Math.max(0.35, wheelR * 0.12);
+      const wheelY = trackY - wheelR;
+      const bogieCenters = [tLeft + trainLen * 0.22, tLeft + trainLen * 0.72];
       ctx.save();
-      for (let widx = 0; widx < 3; widx++) {
-        const wheelX = tLeft + trainLen * (0.18 + widx * 0.29);
-        const wheelY = trackY - wheelR * 0.85;
-        ctx.fillStyle = dark ? 'rgba(4,8,15,0.92)' : 'rgba(40,40,38,0.9)';
-        ctx.strokeStyle = rgba(cField, 0.85);
-        ctx.lineWidth = 1.4;
-        ctx.beginPath();
-        ctx.arc(wheelX, wheelY, wheelR, 0, Math.PI * 2);
+      for (const bcx of bogieCenters) {
+        const axleHalf = wheelR * 1.35;
+        /* 转向架构架 */
+        ctx.fillStyle = dark ? '#111419' : '#3C3C39';
+        rrPath(bcx - axleHalf - wheelR * 0.4, wheelY - bogieH * 0.55, (axleHalf + wheelR * 0.4) * 2, bogieH * 0.75, 2);
         ctx.fill();
-        ctx.stroke();
-        ctx.strokeStyle = rgba(cField, 0.9);
-        ctx.lineWidth = 1;
-        ctx.beginPath();
-        for (let sp = 0; sp < 4; sp++) {
-          const sang = wheelAngle + (sp * Math.PI) / 4;
-          ctx.moveTo(wheelX - Math.cos(sang) * wheelR * 0.6, wheelY - Math.sin(sang) * wheelR * 0.6);
-          ctx.lineTo(wheelX + Math.cos(sang) * wheelR * 0.6, wheelY + Math.sin(sang) * wheelR * 0.6);
+        /* 左右两轮 */
+        for (const side of [-1, 1]) {
+          const wx = bcx + side * axleHalf;
+          ctx.fillStyle = dark ? '#1E242D' : '#4A4A46';
+          ctx.strokeStyle = dark ? 'rgba(236,234,228,0.65)' : 'rgba(20,20,19,0.75)';
+          ctx.lineWidth = 1.4;
+          ctx.beginPath();
+          ctx.arc(wx, wheelY, wheelR, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.stroke();
+          /* 轮辐（随真实位移转动） */
+          ctx.strokeStyle = rgba(cKin, dark ? 0.8 : 0.75);
+          ctx.lineWidth = 1;
+          ctx.beginPath();
+          for (let sp = 0; sp < 2; sp++) {
+            const sang = wheelAngle + (sp * Math.PI) / 2;
+            ctx.moveTo(wx - Math.cos(sang) * wheelR * 0.55, wheelY - Math.sin(sang) * wheelR * 0.55);
+            ctx.lineTo(wx + Math.cos(sang) * wheelR * 0.55, wheelY + Math.sin(sang) * wheelR * 0.55);
+          }
+          ctx.stroke();
         }
-        ctx.stroke();
       }
       ctx.restore();
 

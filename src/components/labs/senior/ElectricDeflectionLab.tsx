@@ -3,6 +3,7 @@ import type { FC } from 'react';
 import type { LabRuntimeProps } from '../../../types/lagrange';
 import { semanticColor } from '../../../lib/semantic';
 import { CANVAS_FONT_MONO, CANVAS_FONT_SANS } from '../../../lib/theme';
+import { formatSci } from '../../../lib/formatMath';
 
 interface HitTarget {
   sym: string;
@@ -205,7 +206,7 @@ export const ElectricDeflectionLab: FC<LabRuntimeProps> = ({
           color: cNeutral
         },
         {
-          text: `E=U/d=${E.toExponential(2)}V/m  y=${(yEnd * 1000).toFixed(2)}mm  φ=${phiEndDeg.toFixed(1)}°`,
+          text: `E=U/d=${formatSci(E, 2)} V/m  y=${(yEnd * 1000).toFixed(2)} mm  φ=${phiEndDeg.toFixed(1)}°`,
           color: cField
         },
         {

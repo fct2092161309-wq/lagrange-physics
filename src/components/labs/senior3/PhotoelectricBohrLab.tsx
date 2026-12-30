@@ -349,7 +349,7 @@ export const PhotoelectricBohrLab: FC<LabRuntimeProps> = ({
       pushHit('Uc', padL + contentW - 36, padT + 9, 30);
 
       drawLabel(
-        compact ? 'h=4.136e-15' : 'h = 4.136×10⁻¹⁵ eV·s',
+        compact ? 'h=4.14×10⁻¹⁵' : 'h = 4.136×10⁻¹⁵ eV·s',
         col1X,
         row2Y,
         hi('h') ? cKin : rgba(cKin, 0.95),

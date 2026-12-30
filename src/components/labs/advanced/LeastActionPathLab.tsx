@@ -353,7 +353,7 @@ export const LeastActionPathLab: FC<LabRuntimeProps> = ({
       const panelH = Math.max(20, height - 16 - panelY);
       const hudMaxW = Math.max(8, Math.min(width - 32, panelX - hudX - 12));
 
-      const sLine = `S_true=${nat.S.toFixed(1)}  S_trial=${trial.S.toFixed(1)}  δS=${dS >= 0 ? '+' : ''}${dS.toFixed(2)}`;
+      const sLine = `S真=${nat.S.toFixed(1)}  S试=${trial.S.toFixed(1)}  δS=${dS >= 0 ? '+' : ''}${dS.toFixed(2)}`;
       const sW = label(sLine, hudX, hudY1, cEnergy, sHi, 'left', 'mono', hudMaxW);
       hitsRef.current.push({ sym: 'S', x: hudX + Math.min(120, Math.max(16, sW / 2)), y: hudY1, r: 34 });
 

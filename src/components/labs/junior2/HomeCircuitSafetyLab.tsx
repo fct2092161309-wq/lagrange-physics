@@ -498,7 +498,7 @@ export const HomeCircuitSafetyLab: FC<LabRuntimeProps> = ({
 
       /* 底部 HUD */
       drawLabel(
-        `U=${U}V  load=${loadCount}  fault=${fault}  ${fault === 0 ? '正常' : fault === 1 ? '零线断路' : '短路'}  P=${formatPower(P_now)}  I=${formatCurrent(I_now)}`,
+        `U=${U} V  并联 ${loadCount} 盏  状态：${fault === 0 ? '正常' : fault === 1 ? '零线断路' : '短路'}  P=${formatPower(P_now)}  I=${formatCurrent(I_now)}`,
         margin,
         height - margin - minFont / 2,
         cField,

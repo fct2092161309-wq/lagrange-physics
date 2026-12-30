@@ -267,7 +267,7 @@ export const OhmsPowerLab: FC<LabRuntimeProps> = ({
             { text: '   ', color: cNeutral },
             { text: `I = ${I.toFixed(2)} A`, color: cKin, sym: 'I' },
             { text: '   ', color: cNeutral },
-            { text: `U_R = ${UR.toFixed(2)} V`, color: cField },
+            { text: `Uᵣ = ${UR.toFixed(2)} V`, color: cField },
             { text: '   ', color: cNeutral },
             { text: `R = ${R.toFixed(1)} Ω`, color: cAcc, sym: 'R' },
             { text: '   ', color: cNeutral },

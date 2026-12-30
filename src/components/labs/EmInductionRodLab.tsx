@@ -450,8 +450,8 @@ export const EmInductionRodLab: FC<LabRuntimeProps> = ({
 
       let left1 = `E = ${E.toFixed(2)} V   I = ${I.toFixed(2)} A`;
       let left2 = `F = ${F.toFixed(2)} N   P = ${P.toFixed(2)} W`;
-      let right1 = 'v_m = F₀R/(B²L²)';
-      let right2 = `v_m(F₀=1 N) = ${vmUnit.toFixed(2)} m/s`;
+      let right1 = 'vₘ = F₀R/(B²L²)';
+      let right2 = `vₘ(F₀=1 N) = ${vmUnit.toFixed(2)} m/s`;
 
       const measure = (text: string, weight: number): number => {
         ctx.font = `${weight} ${hudSize}px ${CANVAS_FONT_MONO}`;

@@ -3,6 +3,7 @@ import type { FC } from 'react';
 import type { LabRuntimeProps } from '../../../types/lagrange';
 import { semanticColor } from '../../../lib/semantic';
 import { CANVAS_FONT_MONO, CANVAS_FONT_SANS } from '../../../lib/theme';
+import { formatSci } from '../../../lib/formatMath';
 
 interface HitTarget {
   sym: string;
@@ -204,7 +205,7 @@ export const OrbitalTransferLab: FC<LabRuntimeProps> = ({
     const fmtTime = (t: number): string =>
       t >= 3600 ? `${(t / 3600).toFixed(2)} h` : `${(t / 60).toFixed(1)} min`;
     const fmtOmega = (w: number): string =>
-      w >= 1e-3 ? w.toFixed(5) : w.toExponential(2);
+      w >= 1e-3 ? w.toFixed(5) : formatSci(w, 2);
 
     const draw = () => {
       hitsRef.current = [];

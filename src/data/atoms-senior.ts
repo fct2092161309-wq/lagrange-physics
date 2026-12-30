@@ -91,7 +91,7 @@ const INCLINED_PLANE_ATOM: KnowledgeAtom = {
     l1Narrative:
       '伽利略在 1638 年《关于两门新科学的对话》里，用斜面把重力「稀释」成可测量的缓慢加速运动：倾角越小，沿面分力越小，滑块越难启动。后来达·芬奇、阿蒙顿与库仑系统研究摩擦，人们才发现：只要斜面倾角的正切不超过摩擦因数，无论物体多重，它都会停在那里不动，这就是「自锁」。今天的盘山公路、传送带倾角、登高斜梯和机械夹爪，都在利用或规避同一个临界判据 tanθ = μ。',
     l2University:
-      '以沿斜面下滑方向为 x 轴、垂直斜面向外为 y 轴建立正交坐标系。滑块受重力 G=mg、支持力 N 与摩擦力 f；重力分解为沿面的 G_x=mg sinθ 与垂直面的 G_y=mg cosθ。垂直方向无加速度时 N=G_y=mg cosθ。若接触面最大静摩擦因数近似等于动摩擦因数 μ，则当 G_x≤μN 即 tanθ≤μ 时滑块可保持静止（自锁），此时静摩擦力 f=G_x 随 θ 变化而未达最大值；当 tanθ>μ 时滑块下滑，滑动摩擦 f=μN=μmg cosθ，由牛顿第二定律得 a=g(sinθ−μcosθ)。若滑块上滑，摩擦沿面向下，则 a=g(sinθ+μcosθ)。若斜面体可动，还需把斜面体纳入系统，用整体法或隔离法联立水平动量/牛顿方程，不能直接套固定斜面结论。',
+      '以沿斜面下滑方向为 x 轴、垂直斜面向外为 y 轴建立正交坐标系。滑块受重力 G=mg、支持力 N 与摩擦力 f；重力分解为沿面的 Gₓ=mg sinθ 与垂直面的 Gᵧ=mg cosθ。垂直方向无加速度时 N=Gᵧ=mg cosθ。若接触面最大静摩擦因数近似等于动摩擦因数 μ，则当 Gₓ≤μN 即 tanθ≤μ 时滑块可保持静止（自锁），此时静摩擦力 f=Gₓ 随 θ 变化而未达最大值；当 tanθ>μ 时滑块下滑，滑动摩擦 f=μN=μmg cosθ，由牛顿第二定律得 a=g(sinθ−μcosθ)。若滑块上滑，摩擦沿面向下，则 a=g(sinθ+μcosθ)。若斜面体可动，还需把斜面体纳入系统，用整体法或隔离法联立水平动量/牛顿方程，不能直接套固定斜面结论。',
     l2Equations: [
       {
         label: '重力正交分解与支持力',
@@ -211,7 +211,7 @@ const INCLINED_PLANE_ATOM: KnowledgeAtom = {
           vectorType: 'scalar',
           role: 'neutral',
           signConvention: '取接触面动摩擦因数，μ≥0；临界自锁按最大静摩擦≈μN 处理',
-          examPitfall: '静摩擦不等于 μN，自锁时为 f=G_x≤μN；有相对滑动时才用 f=μN。',
+          examPitfall: '静摩擦不等于 μN，自锁时为 f=Gₓ≤μN；有相对滑动时才用 f=μN。',
           canvasTargetHint: '接触面摩擦因数标签 μ 与参数滑块'
         },
         {
@@ -255,7 +255,7 @@ const INCLINED_PLANE_ATOM: KnowledgeAtom = {
           vectorType: 'vector',
           role: 'force',
           signConvention: '方向与相对运动或相对运动趋势相反；下滑时沿斜面向上',
-          examPitfall: '自锁时 f 是静摩擦，取 f=G_x 而非 μN；滑动时才取 f=μN。',
+          examPitfall: '自锁时 f 是静摩擦，取 f=Gₓ 而非 μN；滑动时才取 f=μN。',
           canvasTargetHint: '沿斜面方向的摩擦力矢量 f（自锁时标 f=0/静摩擦）'
         },
         {
@@ -266,7 +266,7 @@ const INCLINED_PLANE_ATOM: KnowledgeAtom = {
           vectorType: 'vector',
           role: 'force',
           signConvention: '沿斜面向下为正',
-          examPitfall: 'G_x=mg sinθ 是重力分量而非独立力，受力分析时不能与重力同时画成两个真实力。',
+          examPitfall: 'Gₓ=mg sinθ 是重力分量而非独立力，受力分析时不能与重力同时画成两个真实力。',
           canvasTargetHint: '沿斜面向下的虚线分力矢量 Gx'
         },
         {
@@ -277,7 +277,7 @@ const INCLINED_PLANE_ATOM: KnowledgeAtom = {
           vectorType: 'vector',
           role: 'force',
           signConvention: '垂直斜面向下为正',
-          examPitfall: 'G_y=mg cosθ 与支持力 N 平衡；不能写成 mg sinθ。',
+          examPitfall: 'Gᵧ=mg cosθ 与支持力 N 平衡；不能写成 mg sinθ。',
           canvasTargetHint: '垂直斜面向下的虚线分力矢量 Gy'
         },
         {
@@ -326,7 +326,7 @@ const INCLINED_PLANE_ATOM: KnowledgeAtom = {
           latex: `\\tan${symTex('theta', 'neutral', '\\theta')} \\le ${symTex('mu', 'neutral', '\\mu')}\\ \\Rightarrow\\ ${symTex('a', 'acceleration', 'a')} = 0,\\quad ${symTex('f', 'force', 'f')} = ${symTex('Gx', 'force', 'G_x')} \\le ${symTex('mu', 'neutral', '\\mu')}${symTex('N', 'force', 'N')}`,
           condition: '最大静摩擦近似等于 μN，滑块初速为零且不受沿面外力',
           cueWords: ['自锁', '恰好不滑', '临界角', 'tanθ=μ'],
-          explanation: '只要重力沿面分量不超过最大静摩擦，滑块就能静止；临界角 θ_lock=arctanμ。'
+          explanation: '只要重力沿面分量不超过最大静摩擦，滑块就能静止；临界角 θ自锁=arctanμ。'
         },
         {
           id: 'inc-step-5',
@@ -610,9 +610,9 @@ const BLOCK_PLANK_ATOM: KnowledgeAtom = {
     l0PlayPrompt: '拖一拖 v₀ 和两个摩擦因数，看 v-t 两条线什么时候合拢、阴影划痕变长还是变短。',
     l1StoryTitle: '从摩擦定律到板块压轴：两条 v-t 线之间的面积',
     l1Narrative:
-      '库仑在 1781 年系统给出滑动摩擦力 f=μN 的规律，但「板块模型」真正成为独立题型，是因为它同时考三件事：摩擦方向由相对运动决定、隔离法求各自加速度、以及 v-t 图像中两条速度线所夹面积等于相对位移。子弹打木块、滑块滑上长木板、地铁制动时货物在车厢地板上打滑，背后都是同一组方程；而摩擦热 Q=fΔx_rel 中的位移必须是相对位移，这正是板块题最容易失分的地方。',
+      '库仑在 1781 年系统给出滑动摩擦力 f=μN 的规律，但「板块模型」真正成为独立题型，是因为它同时考三件事：摩擦方向由相对运动决定、隔离法求各自加速度、以及 v-t 图像中两条速度线所夹面积等于相对位移。子弹打木块、滑块滑上长木板、地铁制动时货物在车厢地板上打滑，背后都是同一组方程；而摩擦热 Q=fΔx相对 中的位移必须是相对位移，这正是板块题最容易失分的地方。',
     l2University:
-      '设滑块 m₁ 以初速度 v₀ 滑上静止木板 m₂，块板间动摩擦因数 μ₁、板地间 μ₂。相对滑动时块板间摩擦力大小为 f=μ₁m₁g；滑块减速度大小 a₁=f/m₁=μ₁g，木板若能被带动则 a₂=[f−μ₂(m₁+m₂)g]/m₂，若 f≤μ₂(m₁+m₂)g 则木板保持静止（地面静摩擦平衡块对板的摩擦）。当两者达到共同速度后，还要重新检查所需静摩擦是否超过最大静摩擦，不能默认「共速就一定一起走」。相对坐标 r=x₁−x₂ 满足 r¨=−(a₁+a₂)（在 a₂>0 时），首次 r˙=0 对应共速，划痕深度 Δx_rel=v₀²/[2(a₁+a₂)]，摩擦热 Q=fΔx_rel。若地面光滑 μ₂=0，系统水平动量守恒，共速 v=m₁v₀/(m₁+m₂)，且 Q=½m₁v₀²−½(m₁+m₂)v²=½·m₁m₂/(m₁+m₂)v₀²，与约化质量公式一致。',
+      '设滑块 m₁ 以初速度 v₀ 滑上静止木板 m₂，块板间动摩擦因数 μ₁、板地间 μ₂。相对滑动时块板间摩擦力大小为 f=μ₁m₁g；滑块减速度大小 a₁=f/m₁=μ₁g，木板若能被带动则 a₂=[f−μ₂(m₁+m₂)g]/m₂，若 f≤μ₂(m₁+m₂)g 则木板保持静止（地面静摩擦平衡块对板的摩擦）。当两者达到共同速度后，还要重新检查所需静摩擦是否超过最大静摩擦，不能默认「共速就一定一起走」。相对坐标 r=x₁−x₂ 满足 r¨=−(a₁+a₂)（在 a₂>0 时），首次 r˙=0 对应共速，划痕深度 Δx相对=v₀²/[2(a₁+a₂)]，摩擦热 Q=fΔx相对。若地面光滑 μ₂=0，系统水平动量守恒，共速 v=m₁v₀/(m₁+m₂)，且 Q=½m₁v₀²−½(m₁+m₂)v²=½·m₁m₂/(m₁+m₂)v₀²，与约化质量公式一致。',
     l2Equations: [
       {
         label: '块板摩擦与各自加速度',
@@ -622,12 +622,12 @@ const BLOCK_PLANK_ATOM: KnowledgeAtom = {
       {
         label: '共速时间与相对划痕',
         latex: 't_{\\text{共}}=\\frac{v_0}{a_1+a_2},\\qquad \\Delta x_{\\text{rel}}=\\frac{v_0^{2}}{2(a_1+a_2)}',
-        note: 'Δx_rel 是 v-t 图中两条速度线之间的面积，也是相对划痕长度。'
+        note: 'Δx相对 是 v-t 图中两条速度线之间的面积，也是相对划痕长度。'
       },
       {
         label: '摩擦生热与滑出条件',
         latex: 'Q=f\\,\\Delta x_{\\text{rel}},\\qquad \\Delta x_{\\text{rel}}\\le L_{\\text{板}}',
-        note: 'L板 为木板长度；Δx_rel>L板 时滑块会从木板上滑出。'
+        note: 'L板 为木板长度；Δx相对>L板 时滑块会从木板上滑出。'
       },
       {
         label: '地面光滑时的动量与能量',
@@ -661,7 +661,7 @@ const BLOCK_PLANK_ATOM: KnowledgeAtom = {
       fromEquation: 'a_2=\\frac{\\mu_1m_1g-\\mu_2(m_1+m_2)g}{m_2},\\qquad \\Delta x_{\\text{rel}}=\\frac{v_0^{2}}{2(a_1+a_2)}',
       toEquation: 'v_{\\text{共}}=\\frac{m_1v_0}{m_1+m_2},\\qquad Q=\\frac{m_1m_2}{2(m_1+m_2)}v_0^{2}',
       explanation:
-        '当板地摩擦趋于零时，水平方向合外力为零，系统动量守恒，共速只由质量比决定；摩擦热等于初动能减去共速动能，可由相对位移 Q=fΔx_rel 与能量差两条路互验。反之若 μ₂ 足够大使得 μ₂(m₁+m₂)g≥μ₁m₁g，木板被地面锁住，板块问题退化为「滑块在固定长木板上减速」，Δx_rel 就是滑块对地滑行距离。'
+        '当板地摩擦趋于零时，水平方向合外力为零，系统动量守恒，共速只由质量比决定；摩擦热等于初动能减去共速动能，可由相对位移 Q=fΔx相对 与能量差两条路互验。反之若 μ₂ 足够大使得 μ₂(m₁+m₂)g≥μ₁m₁g，木板被地面锁住，板块问题退化为「滑块在固定长木板上减速」，Δx相对 就是滑块对地滑行距离。'
     },
     l3Frontier:
       '板块模型是最简单的「非光滑接触 + 两体耦合」系统：摩擦力在相对速度过零时切换方向，数学上属于分段光滑动力系统，可能出现黏滑振荡、滞回与不确定平衡。现代摩擦学与地震力学用速率-状态摩擦律描述断层黏滑，机器人抓取与灵巧手操作则在 2024—2026 年借助触觉传感与摩擦锥控制实现稳定滑动；颗粒流、刹车片与轮胎牵引力的研究，也都在更高精度上重写「f=μN」这张中学受力图。',
@@ -688,7 +688,7 @@ const BLOCK_PLANK_ATOM: KnowledgeAtom = {
     moduleName: '必修第一册 · 牛顿运动定律；选择性必修第一册 · 动量守恒',
     modelTypeTag: '板块模型 · v-t 划痕压轴',
     plainSummary:
-      '板块题先判相对滑动方向，隔离求各自加速度：滑块减速 a₁=μ₁g，木板看地面摩擦是否被带动 a₂=[μ₁m₁g−μ₂(m₁+m₂)g]/m₂；再用 v-t 面积差求相对划痕 Δx_rel，摩擦热 Q=fΔx_rel。',
+      '板块题先判相对滑动方向，隔离求各自加速度：滑块减速 a₁=μ₁g，木板看地面摩擦是否被带动 a₂=[μ₁m₁g−μ₂(m₁+m₂)g]/m₂；再用 v-t 面积差求相对划痕 Δx相对，摩擦热 Q=fΔx相对。',
     livingFormula: {
       id: 'lf-block-plank',
       name: '板块模型与 v-t 划痕活公式',
@@ -797,7 +797,7 @@ const BLOCK_PLANK_ATOM: KnowledgeAtom = {
           vectorType: 'scalar',
           role: 'kinematics',
           signConvention: '取绝对值，等于滑块位移减木板位移；也是 v-t 图中两线间面积',
-          examPitfall: '摩擦生热必须用相对位移 Δx_rel，不是滑块对地位移；判断滑出用 Δx_rel 与板长 L 比较。',
+          examPitfall: '摩擦生热必须用相对位移 Δx相对，不是滑块对地位移；判断滑出用 Δx相对 与板长 L 比较。',
           canvasTargetHint: 'v-t 图中 v₁ 与 v₂ 之间的阴影面积 Δx'
         },
         {
@@ -818,8 +818,8 @@ const BLOCK_PLANK_ATOM: KnowledgeAtom = {
           unit: 'J',
           vectorType: 'scalar',
           role: 'energy',
-          signConvention: 'Q=fΔx_rel>0，恒为吸热/耗散量',
-          examPitfall: 'Q=fΔx_rel 只算相对滑动产生的热；用能量守恒检验时别忘了地面摩擦也可能生热。',
+          signConvention: 'Q=fΔx相对>0，恒为吸热/耗散量',
+          examPitfall: 'Q=fΔx相对 只算相对滑动产生的热；用能量守恒检验时别忘了地面摩擦也可能生热。',
           canvasTargetHint: 'v-t 阴影面积与能量耗散读数'
         }
       ],
@@ -866,7 +866,7 @@ const BLOCK_PLANK_ATOM: KnowledgeAtom = {
           latex: `${symTex('Q', 'energy', 'Q')} = ${symTex('f', 'force', 'f')}\\,${symTex('dx', 'kinematics', '\\Delta x_{\\text{rel}}')},\\qquad ${symTex('dx', 'kinematics', '\\Delta x_{\\text{rel}}')} \\le L_{\\text{板}}`,
           condition: '只计块板相对滑动生热；L板 为木板长度，超过则滑块滑出',
           cueWords: ['摩擦生热', '热量', '是否滑出', '板长至少多少'],
-          explanation: '相对滑动距离 Δx_rel 既是生热公式中的位移，也是判断滑块不滑出木板的最小板长条件。'
+          explanation: '相对滑动距离 Δx相对 既是生热公式中的位移，也是判断滑块不滑出木板的最小板长条件。'
         }
       ],
       causalRules: [
@@ -961,12 +961,12 @@ const BLOCK_PLANK_ATOM: KnowledgeAtom = {
       {
         step: '02',
         title: 'v-t 图或运动学求共速与划痕',
-        detail: '由 v₁=v₀−a₁t、v₂=a₂t 相等求共速时刻，v-t 两线所夹面积就是相对位移 Δx_rel=v₀²/[2(a₁+a₂)]；滑出条件 Δx_rel≤L。'
+        detail: '由 v₁=v₀−a₁t、v₂=a₂t 相等求共速时刻，v-t 两线所夹面积就是相对位移 Δx相对=v₀²/[2(a₁+a₂)]；滑出条件 Δx相对≤L。'
       },
       {
         step: '03',
         title: '摩擦生热与守恒检验',
-        detail: 'Q=fΔx_rel；地面光滑时用动量守恒求共速、用能量差校核 Q；地面粗糙时只能用动量定理或分段能量，共速后还要检查静摩擦是否足以一起运动。'
+        detail: 'Q=fΔx相对；地面光滑时用动量守恒求共速、用能量差校核 Q；地面粗糙时只能用动量定理或分段能量，共速后还要检查静摩擦是否足以一起运动。'
       }
     ],
     pitfalls: [
@@ -974,7 +974,7 @@ const BLOCK_PLANK_ATOM: KnowledgeAtom = {
         id: 'pf-bp-1',
         symbolKey: 'dx',
         title: '摩擦生热误用对地位移',
-        detail: 'Q=fΔx_rel 中的 Δx_rel 是滑块相对木板的位移（v-t 图两条速度线之间的面积），不是滑块对地位移，也不是木板对地位移。'
+        detail: 'Q=fΔx相对 中的 Δx相对 是滑块相对木板的位移（v-t 图两条速度线之间的面积），不是滑块对地位移，也不是木板对地位移。'
       },
       {
         id: 'pf-bp-2',
@@ -1147,7 +1147,7 @@ const CONVEYOR_BELT_ATOM: KnowledgeAtom = {
     l1Narrative:
       '19 世纪工业流水线让传送带成为基础机械，也留下了经典的力学难题：物块相对皮带向后滑时受向前摩擦，一旦物块速度超过带速，相对方向反转，摩擦力立刻反向。倾斜传送带还要多问一句：共速以后靠静摩擦能不能被带上去？比较 tanθ 与 μ 就知道。传送带与板块模型最大的区别在于「带速由电机维持」，带本身不参与动量守恒，判断能量时还要额外计入电机做功。',
     l2University:
-      '皮带匀速运动，物块相对皮带的速度决定滑动摩擦方向：相对皮带向后则摩擦向前，相对向前则摩擦向后。物块在倾角 θ 的传送带上、以 v₀<v带追带时，沿带方向受滑动摩擦 μmg cosθ 向上与重力分量 mg sinθ 向下，加速度 a=g(μ cosθ−sinθ)；当 θ=0 时退化为 a=μg。追至共速所需时间 t=(v带−v₀)/a（若 a>0），相对位移 Δx_rel=|x物−x带|=(v带−v₀)²/(2a)，摩擦热 Q=fΔx_rel=½m(v带−v₀)²·[μcosθ/(μcosθ−sinθ)]。共速后若 tanθ≤μ，静摩擦可平衡重力分量，物块随带上行（水平带则无相对滑动匀速）；若 tanθ>μ，静摩擦不足，物块继续相对带下滑，此时摩擦向上、加速度仍为 a=g(μcosθ−sinθ)<0，共速只是瞬时。能量上电机做功 W电=ΔEk+ΔEp+Q，摩擦热用相对位移、动能与势能用对地位移。',
+      '皮带匀速运动，物块相对皮带的速度决定滑动摩擦方向：相对皮带向后则摩擦向前，相对向前则摩擦向后。物块在倾角 θ 的传送带上、以 v₀<v带追带时，沿带方向受滑动摩擦 μmg cosθ 向上与重力分量 mg sinθ 向下，加速度 a=g(μ cosθ−sinθ)；当 θ=0 时退化为 a=μg。追至共速所需时间 t=(v带−v₀)/a（若 a>0），相对位移 Δx相对=|x物−x带|=(v带−v₀)²/(2a)，摩擦热 Q=fΔx相对=½m(v带−v₀)²·[μcosθ/(μcosθ−sinθ)]。共速后若 tanθ≤μ，静摩擦可平衡重力分量，物块随带上行（水平带则无相对滑动匀速）；若 tanθ>μ，静摩擦不足，物块继续相对带下滑，此时摩擦向上、加速度仍为 a=g(μcosθ−sinθ)<0，共速只是瞬时。能量上电机做功 W电=ΔEk+ΔEp+Q，摩擦热用相对位移、动能与势能用对地位移。',
     l2Equations: [
       {
         label: '滑动摩擦与沿带加速度',
@@ -1157,7 +1157,7 @@ const CONVEYOR_BELT_ATOM: KnowledgeAtom = {
       {
         label: '追带共速时间与相对划痕',
         latex: 't=\\frac{v_{\\text{带}}-v_0}{a},\\qquad \\Delta x_{\\text{rel}}=\\frac{(v_{\\text{带}}-v_0)^{2}}{2a}',
-        note: 'Δx_rel 是物块相对皮带的路程，不是物块对地位移；反向追带时取绝对值。'
+        note: 'Δx相对 是物块相对皮带的路程，不是物块对地位移；反向追带时取绝对值。'
       },
       {
         label: '摩擦生热与共速后判据',
@@ -1186,7 +1186,7 @@ const CONVEYOR_BELT_ATOM: KnowledgeAtom = {
       {
         id: 'sn-belt-noether',
         title: '摩擦热是能量守恒的必然产物',
-        body: '相对滑动时一对滑动摩擦力做功之和等于 −fΔx_rel，机械能减少量 Q=fΔx_rel 转化为内能；这并不违背能量守恒，而是把耗散项明确计入。',
+        body: '相对滑动时一对滑动摩擦力做功之和等于 −fΔx相对，机械能减少量 Q=fΔx相对 转化为内能；这并不违背能量守恒，而是把耗散项明确计入。',
         figureId: 'noether'
       }
     ],
@@ -1196,7 +1196,7 @@ const CONVEYOR_BELT_ATOM: KnowledgeAtom = {
       fromEquation: 'a=g(\\mu\\cos\\theta-\\sin\\theta),\\qquad Q=\\frac{\\mu\\cos\\theta}{\\mu\\cos\\theta-\\sin\\theta}\\cdot\\tfrac{1}{2}m(v_{\\text{带}}-v_0)^{2}',
       toEquation: 'a=\\mu g,\\qquad \\Delta x_{\\text{rel}}=\\frac{(v_{\\text{带}}-v_0)^{2}}{2\\mu g},\\qquad Q=\\tfrac{1}{2}m(v_{\\text{带}}-v_0)^{2}',
       explanation:
-        '当传送带水平时，重力沿带分量为零，追带加速度退化为 μg；相对位移与摩擦因数成反比，而 Q=fΔx_rel 中 μ 恰好消去，摩擦热只由质量与相对初末速度决定。反过来若 θ 增大到 μ≤tanθ，共速后静摩擦无法平衡重力分量，物块无法随带上行。'
+        '当传送带水平时，重力沿带分量为零，追带加速度退化为 μg；相对位移与摩擦因数成反比，而 Q=fΔx相对 中 μ 恰好消去，摩擦热只由质量与相对初末速度决定。反过来若 θ 增大到 μ≤tanθ，共速后静摩擦无法平衡重力分量，物块无法随带上行。'
     },
     l3Frontier:
       '传送带是摩擦驱动与非惯性参考系的教学入口，也是工程中接触传动的原型：带传动、摩擦轮、磁悬浮/气浮传送与柔体输送线都涉及相对滑移与能量耗散。2024—2026 年的智能工厂用视觉与力传感实时估计物料相对皮带速度，防止打滑与堆料；摩擦纳米发电机（TENG）则反过来利用相对滑动把机械能转成电能。中学里的「分阶段求共速、比较 μ 与 tanθ」，对应的正是工程上接触状态的切换判据。',
@@ -1223,7 +1223,7 @@ const CONVEYOR_BELT_ATOM: KnowledgeAtom = {
     moduleName: '必修第一册 · 牛顿运动定律；必修第二册 · 机械能守恒定律',
     modelTypeTag: '传送带模型 · 摩擦生热压轴',
     plainSummary:
-      '先判物块相对皮带的速度方向定摩擦方向，求加速度 a=g(μcosθ−sinθ)（水平带 a=μg）；再求追带共速时间与相对位移 Δx_rel，摩擦热 Q=fΔx_rel；倾角带共速后还要判 tanθ≤μ 才能随带上行。',
+      '先判物块相对皮带的速度方向定摩擦方向，求加速度 a=g(μcosθ−sinθ)（水平带 a=μg）；再求追带共速时间与相对位移 Δx相对，摩擦热 Q=fΔx相对；倾角带共速后还要判 tanθ≤μ 才能随带上行。',
     livingFormula: {
       id: 'lf-conveyor-belt',
       name: '传送带模型与摩擦生热活公式',
@@ -1298,8 +1298,8 @@ const CONVEYOR_BELT_ATOM: KnowledgeAtom = {
           unit: 'J',
           vectorType: 'scalar',
           role: 'energy',
-          signConvention: 'Q=fΔx_rel>0，相对滑动阶段累计生热',
-          examPitfall: 'Q 用相对位移 Δx_rel，不是物块对地位移；电机做功还需另加动能与势能变化。',
+          signConvention: 'Q=fΔx相对>0，相对滑动阶段累计生热',
+          examPitfall: 'Q 用相对位移 Δx相对，不是物块对地位移；电机做功还需另加动能与势能变化。',
           canvasTargetHint: 'HUD 中 Q=fΔx 读数与划痕带'
         },
         {
@@ -1381,7 +1381,7 @@ const CONVEYOR_BELT_ATOM: KnowledgeAtom = {
           latex: `${symTex('Q', 'energy', 'Q')} = ${symTex('f', 'force', 'f')}\\,${symTex('dx', 'kinematics', '\\Delta x_{\\text{rel}}')}`,
           condition: '相对滑动阶段；皮带速度恒定，电机同时补充动能与热量',
           cueWords: ['摩擦生热', '热量 Q', '电机多耗'],
-          explanation: '相对滑动一对摩擦力做功之和的绝对值等于 fΔx_rel，全部转化为内能。'
+          explanation: '相对滑动一对摩擦力做功之和的绝对值等于 fΔx相对，全部转化为内能。'
         },
         {
           id: 'cv-step-5',
@@ -1468,12 +1468,12 @@ const CONVEYOR_BELT_ATOM: KnowledgeAtom = {
       {
         step: '02',
         title: '分段求加速度与共速',
-        detail: '追带阶段 a=g(μcosθ−sinθ)（水平带 a=μg），求 t=(v带−v₀)/a 与相对位移 Δx_rel=(v带−v₀)²/(2a)；若 a≤0 则物块不会追带。'
+        detail: '追带阶段 a=g(μcosθ−sinθ)（水平带 a=μg），求 t=(v带−v₀)/a 与相对位移 Δx相对=(v带−v₀)²/(2a)；若 a≤0 则物块不会追带。'
       },
       {
         step: '03',
         title: '判共速后行为与能量账',
-        detail: '倾斜带比较 tanθ 与 μ 判断能否随带上行；摩擦热 Q=fΔx_rel，电机做功 W电=ΔEk+ΔEp+Q，注意各段用对地位移或相对位移。'
+        detail: '倾斜带比较 tanθ 与 μ 判断能否随带上行；摩擦热 Q=fΔx相对，电机做功 W电=ΔEk+ΔEp+Q，注意各段用对地位移或相对位移。'
       }
     ],
     pitfalls: [
@@ -1493,7 +1493,7 @@ const CONVEYOR_BELT_ATOM: KnowledgeAtom = {
         id: 'pf-cv-3',
         symbolKey: 'dx',
         title: '摩擦生热误用对地位移',
-        detail: 'Q=fΔx_rel 中的 Δx_rel 是物块相对皮带的划痕长度，不是物块对地位移，也不是皮带对地位移。'
+        detail: 'Q=fΔx相对 中的 Δx相对 是物块相对皮带的划痕长度，不是物块对地位移，也不是皮带对地位移。'
       },
       {
         id: 'pf-cv-4',
@@ -1654,7 +1654,7 @@ const CONNECTED_SPRINGS_ATOM: KnowledgeAtom = {
     l1Narrative:
       '1678 年胡克发表弹性定律「伸长与受力成正比」，让弹簧成为可计算的力学元件。但中学力学里，弹簧与细绳有一个关键区别：轻弹簧的形变不能在一瞬间改变，剪断瞬间弹簧弹力保持原值；而轻绳（轻杆）质量可忽略，张力由约束瞬时调整，剪断后立刻消失。这个「瞬时性」问题把整体法与隔离法、受力分析、牛顿第二定律揉在一起，是高考必修一动力学的高频压轴；而在真实世界中，弹簧里的弹性波以有限速度传播，突变并非真正无耗时。',
     l2University:
-      '分析剪断瞬间的关键是区分「可突变约束力」与「连续内力」：轻绳、轻杆质量为零，其张力由约束条件代数决定，约束解除时张力可瞬间变为零或新值；轻弹簧质量为零时两端弹力相等且形变 x 是状态量，剪断瞬间形变来不及改变，因此 F=kx 保持剪断前的数值。设天花板—弹簧—物块1(m₁)—轻绳—物块2(m₂) 竖直悬挂静止，则剪断前整体平衡得弹簧弹力 F_sp=(m₁+m₂)g，对物块2 得绳张力 T=m₂g，弹簧伸长 x=F_sp/k，弹性势能 E_p=F_sp²/(2k)。竖直向下为正、取向上为正时：剪断轻绳，T→0，F_sp 不变，物块1 受向上 F_sp 与向下 m₁g，a₁=F_sp/m₁−g=m₂g/m₁（向上），物块2 只受重力 a₂=−g；剪断弹簧，弹簧约束解除 F_sp→0，同时 T→0，两物块均只受重力 a₁=a₂=−g。若从微观看，真实弹簧有质量，剪断后形变以纵波速度 c=√(k/ρ_线) 传播，只有经过 L/c 的短时间后弹力才逐段释放，理想轻弹簧模型忽略了这个时间尺度。',
+      '分析剪断瞬间的关键是区分「可突变约束力」与「连续内力」：轻绳、轻杆质量为零，其张力由约束条件代数决定，约束解除时张力可瞬间变为零或新值；轻弹簧质量为零时两端弹力相等且形变 x 是状态量，剪断瞬间形变来不及改变，因此 F=kx 保持剪断前的数值。设天花板—弹簧—物块1(m₁)—轻绳—物块2(m₂) 竖直悬挂静止，则剪断前整体平衡得弹簧弹力 F弹=(m₁+m₂)g，对物块2 得绳张力 T=m₂g，弹簧伸长 x=F弹/k，弹性势能 Eₚ=F弹²/(2k)。竖直向下为正、取向上为正时：剪断轻绳，T→0，F弹 不变，物块1 受向上 F弹 与向下 m₁g，a₁=F弹/m₁−g=m₂g/m₁（向上），物块2 只受重力 a₂=−g；剪断弹簧，弹簧约束解除 F弹→0，同时 T→0，两物块均只受重力 a₁=a₂=−g。若从微观看，真实弹簧有质量，剪断后形变以纵波速度 c=√(k/ρ线) 传播，只有经过 L/c 的短时间后弹力才逐段释放，理想轻弹簧模型忽略了这个时间尺度。',
     l2Equations: [
       {
         label: '剪断前的平衡内力',
@@ -1797,7 +1797,7 @@ const CONNECTED_SPRINGS_ATOM: KnowledgeAtom = {
           role: 'force',
           signConvention: '沿弹簧轴线，对物块1 向上；剪断瞬间（剪绳）保持原值',
           examPitfall: '弹簧弹力由形变决定，剪断瞬间不能突变；但剪断弹簧本身时弹簧已断开，弹力归零。',
-          canvasTargetHint: '弹簧元件上的 F_sp 标注与命中区'
+          canvasTargetHint: '弹簧元件上的 F弹 标注与命中区'
         },
         {
           key: 'T',
@@ -1861,7 +1861,7 @@ const CONNECTED_SPRINGS_ATOM: KnowledgeAtom = {
           unit: 'm',
           vectorType: 'scalar',
           role: 'kinematics',
-          signConvention: '伸长取正，x=F_sp/k',
+          signConvention: '伸长取正，x=F弹/k',
           examPitfall: '剪断前伸长由总重力决定；k 越大伸长越小、弹性势能越小。',
           canvasTargetHint: '弹簧伸长虚线标记'
         },
@@ -1911,7 +1911,7 @@ const CONNECTED_SPRINGS_ATOM: KnowledgeAtom = {
           latex: `${symTex('a1', 'acceleration', 'a_1')} = \\frac{${symTex('Fsp', 'force', 'F_{\\text{sp}}')} - ${symTex('G1', 'force', 'G_1')}}{${symTex('m1', 'neutral', 'm_1')}} = \\frac{${symTex('m2', 'neutral', 'm_2')}}{${symTex('m1', 'neutral', 'm_1')}}${symTex('g', 'acceleration', 'g')}\\ (\\text{向上}),\\qquad ${symTex('a2', 'acceleration', 'a_2')} = -${symTex('g', 'acceleration', 'g')}`,
           condition: '取向上为正；物块1 受向上弹簧弹力与向下重力，物块2 只受重力',
           cueWords: ['剪绳加速度', 'a₁', 'a₂', '方向'],
-          explanation: '物块1 合力向上为 F_sp−m₁g=m₂g，故 a₁=m₂g/m₁；物块2 只受重力，a₂=−g。'
+          explanation: '物块1 合力向上为 F弹−m₁g=m₂g，故 a₁=m₂g/m₁；物块2 只受重力，a₂=−g。'
         },
         {
           id: 'cs-step-5',
@@ -1938,8 +1938,8 @@ const CONNECTED_SPRINGS_ATOM: KnowledgeAtom = {
           },
           summary: (direction) =>
             direction === 'up'
-              ? 'm₁ 增大：G₁、总重力 F_sp 与弹簧伸长 x 增大；绳张力 T=m₂g 不变；剪绳后 a₁=m₂g/m₁ 反而减小，a₂ 仍为 g 向下。'
-              : 'm₁ 减小：G₁、F_sp 与 x 减小；剪绳后 a₁=m₂g/m₁ 增大，T 与 a₂ 不变。'
+              ? 'm₁ 增大：G₁、总重力 F弹 与弹簧伸长 x 增大；绳张力 T=m₂g 不变；剪绳后 a₁=m₂g/m₁ 反而减小，a₂ 仍为 g 向下。'
+              : 'm₁ 减小：G₁、F弹 与 x 减小；剪绳后 a₁=m₂g/m₁ 增大，T 与 a₂ 不变。'
         },
         {
           paramKey: 'm2',
@@ -1955,8 +1955,8 @@ const CONNECTED_SPRINGS_ATOM: KnowledgeAtom = {
           },
           summary: (direction) =>
             direction === 'up'
-              ? 'm₂ 增大：G₂、绳张力 T、弹簧弹力 F_sp 与伸长 x 都增大；剪绳后 a₁=m₂g/m₁ 增大，a₂ 仍为 g 向下。'
-              : 'm₂ 减小：G₂、T、F_sp 与 x 减小；剪绳后 a₁ 减小，a₂ 不变。'
+              ? 'm₂ 增大：G₂、绳张力 T、弹簧弹力 F弹 与伸长 x 都增大；剪绳后 a₁=m₂g/m₁ 增大，a₂ 仍为 g 向下。'
+              : 'm₂ 减小：G₂、T、F弹 与 x 减小；剪绳后 a₁ 减小，a₂ 不变。'
         },
         {
           paramKey: 'k',
@@ -1972,8 +1972,8 @@ const CONNECTED_SPRINGS_ATOM: KnowledgeAtom = {
           },
           summary: (direction) =>
             direction === 'up'
-              ? 'k 增大：弹簧更硬，平衡伸长 x=F_sp/k 变小；剪断前弹力 F_sp 与张力 T 由重力平衡决定，不变；剪断后瞬时加速度也不变（理想轻弹簧）。'
-              : 'k 减小：弹簧更软，伸长 x 变大；F_sp、T 与瞬时加速度不变。'
+              ? 'k 增大：弹簧更硬，平衡伸长 x=F弹/k 变小；剪断前弹力 F弹 与张力 T 由重力平衡决定，不变；剪断后瞬时加速度也不变（理想轻弹簧）。'
+              : 'k 减小：弹簧更软，伸长 x 变大；F弹、T 与瞬时加速度不变。'
         },
         {
           paramKey: 'cut',
@@ -1986,8 +1986,8 @@ const CONNECTED_SPRINGS_ATOM: KnowledgeAtom = {
           },
           summary: (direction) =>
             direction === 'up'
-              ? '切到剪断状态（cut 0→1→2）：绳张力立即降为 0；剪绳时弹簧弹力保持、a₁ 向上 m₂g/m₁、a₂ 向下 g；继续切到剪弹簧时 F_sp 也降为 0，两物块都向下 g。'
-              : '切回未剪/初态：恢复由弹簧与轻绳共同悬挂的静止状态，T=m₂g、F_sp=(m₁+m₂)g、a₁=a₂=0。'
+              ? '切到剪断状态（cut 0→1→2）：绳张力立即降为 0；剪绳时弹簧弹力保持、a₁ 向上 m₂g/m₁、a₂ 向下 g；继续切到剪弹簧时 F弹 也降为 0，两物块都向下 g。'
+              : '切回未剪/初态：恢复由弹簧与轻绳共同悬挂的静止状态，T=m₂g、F弹=(m₁+m₂)g、a₁=a₂=0。'
         }
       ]
     },
@@ -1995,7 +1995,7 @@ const CONNECTED_SPRINGS_ATOM: KnowledgeAtom = {
       {
         step: '01',
         title: '先定剪断前内力',
-        detail: '整体法求弹簧弹力 F_sp=(m₁+m₂)g，隔离下方物块求绳张力 T=m₂g；必要时由 x=F_sp/k 求伸长与弹性势能。'
+        detail: '整体法求弹簧弹力 F弹=(m₁+m₂)g，隔离下方物块求绳张力 T=m₂g；必要时由 x=F弹/k 求伸长与弹性势能。'
       },
       {
         step: '02',
@@ -2005,7 +2005,7 @@ const CONNECTED_SPRINGS_ATOM: KnowledgeAtom = {
       {
         step: '03',
         title: '隔离列牛顿第二定律',
-        detail: '取向上为正：剪绳时上方物块 a₁=F_sp/m₁−g=m₂g/m₁（向上）、下方物块 a₂=−g；剪弹簧时两物块 a₁=a₂=−g。'
+        detail: '取向上为正：剪绳时上方物块 a₁=F弹/m₁−g=m₂g/m₁（向上）、下方物块 a₂=−g；剪弹簧时两物块 a₁=a₂=−g。'
       }
     ],
     pitfalls: [
@@ -2013,7 +2013,7 @@ const CONNECTED_SPRINGS_ATOM: KnowledgeAtom = {
         id: 'pf-cs-1',
         symbolKey: 'Fsp',
         title: '以为剪断瞬间弹簧弹力也立刻消失',
-        detail: '轻弹簧形变不能瞬间改变，剪断轻绳瞬间 F_sp 保持 (m₁+m₂)g；只有剪断弹簧本身时弹簧才失去连接、弹力归零。'
+        detail: '轻弹簧形变不能瞬间改变，剪断轻绳瞬间 F弹 保持 (m₁+m₂)g；只有剪断弹簧本身时弹簧才失去连接、弹力归零。'
       },
       {
         id: 'pf-cs-2',
@@ -2025,7 +2025,7 @@ const CONNECTED_SPRINGS_ATOM: KnowledgeAtom = {
         id: 'pf-cs-3',
         symbolKey: 'a1',
         title: '漏掉物块自身重力或方向搞反',
-        detail: '剪绳瞬间上方物块受向上弹簧弹力 (m₁+m₂)g 与向下重力 m₁g，a₁=(F_sp−m₁g)/m₁=m₂g/m₁ 向上；方向必须由合力方向说明。'
+        detail: '剪绳瞬间上方物块受向上弹簧弹力 (m₁+m₂)g 与向下重力 m₁g，a₁=(F弹−m₁g)/m₁=m₂g/m₁ 向上；方向必须由合力方向说明。'
       },
       {
         id: 'pf-cs-4',
@@ -2049,7 +2049,7 @@ const CONNECTED_SPRINGS_ATOM: KnowledgeAtom = {
         ],
         correctIndex: 0,
         solution:
-          '剪断前整体平衡：F_sp=(m₁+m₂)g=50 N；隔离 m₂ 得 T=m₂g=30 N。剪断轻绳瞬间 T=0，弹簧形变不变、F_sp 仍为 50 N；对 m₁：a₁=(F_sp−m₁g)/m₁=(50−20)/2=15 m/s² 向上；对 m₂：只受重力，a₂=10 m/s² 向下。',
+          '剪断前整体平衡：F弹=(m₁+m₂)g=50 N；隔离 m₂ 得 T=m₂g=30 N。剪断轻绳瞬间 T=0，弹簧形变不变、F弹 仍为 50 N；对 m₁：a₁=(F弹−m₁g)/m₁=(50−20)/2=15 m/s² 向上；对 m₂：只受重力，a₂=10 m/s² 向下。',
         canvasPreset: { m1: 2, m2: 3, k: 200, cut: 1 },
         presetLabel: 'm₁=2 kg, m₂=3 kg, k=200 N/m, cut=1（剪轻绳）'
       },
@@ -2067,7 +2067,7 @@ const CONNECTED_SPRINGS_ATOM: KnowledgeAtom = {
         ],
         correctIndex: 0,
         solution:
-          '剪断前 F_sp=(1+2)×10=30 N，x=F_sp/k=30/100=0.30 m，Ep=F_sp²/(2k)=900/200=4.5 J。剪断弹簧瞬间弹簧连接解除，F_sp=0、T=0，两物块都只受重力，a₁=a₂=10 m/s² 向下（自由落体）。',
+          '剪断前 F弹=(1+2)×10=30 N，x=F弹/k=30/100=0.30 m，Ep=F弹²/(2k)=900/200=4.5 J。剪断弹簧瞬间弹簧连接解除，F弹=0、T=0，两物块都只受重力，a₁=a₂=10 m/s² 向下（自由落体）。',
         canvasPreset: { m1: 1, m2: 2, k: 100, cut: 2 },
         presetLabel: 'm₁=1 kg, m₂=2 kg, k=100 N/m, cut=2（剪弹簧）'
       }
@@ -2184,9 +2184,9 @@ const VERTICAL_CIRCLE_ATOM: KnowledgeAtom = {
     l0PlayPrompt: '切换轻绳/轻杆，拖一拖初速度 v₀ 与半径 R，看小球是过顶、摆回还是脱轨。',
     l1StoryTitle: '从牛顿的圆周运动到过山车顶点',
     l1Narrative:
-      '1687 年牛顿在《原理》中研究圆周运动与向心力，说明物体要转弯必须有指向圆心的合力。竖直圆周把这个道理推到了临界：最高点重力与轨道弹力都沿半径方向，轻绳只能提供拉力，拉力最小为零时重力恰好提供向心力，于是 v_min=√(gR)；轻杆既能拉也能推，最高点速度可以为零。游乐园过山车在回环顶点靠重力「贴轨」，而杂技演员用长杆连接小球做竖直圆周，杆的支撑能力让临界速度完全不同。',
+      '1687 年牛顿在《原理》中研究圆周运动与向心力，说明物体要转弯必须有指向圆心的合力。竖直圆周把这个道理推到了临界：最高点重力与轨道弹力都沿半径方向，轻绳只能提供拉力，拉力最小为零时重力恰好提供向心力，于是 v最小=√(gR)；轻杆既能拉也能推，最高点速度可以为零。游乐园过山车在回环顶点靠重力「贴轨」，而杂技演员用长杆连接小球做竖直圆周，杆的支撑能力让临界速度完全不同。',
     l2University:
-      '设小球质量 m、轻绳或轻杆长 R，在竖直平面内做圆周运动。以最低点为势能零点，机械能守恒：½mv₀²=½mv²+mgR(1−cosφ)，φ 为从最低点转过的圆心角。最高点 φ=π，v_top²=v₀²−4gR。最高点沿半径指向圆心：mg+T=mv_top²/R，其中 T 为杆/绳弹力（正号表示拉力指向圆心）。轻绳只能拉，要求 T≥0，临界 T=0 给出 v_top,min=√(gR)，代回能量得 v₀,min=√(5gR)；轻杆可提供支持力（T 可负），要求仅 v_top≥0（杆不松弛脱轨），临界 v_top=0，得 v₀,min=2√(gR)。一般位置 φ 处 T=m(v²/R+g cosφ)（cosφ 以最低点为零点偏角；在最高点 cosφ=−1），当绳模型中 T=0 且 v 仍为正时绳松弛，小球转为斜抛/自由落体，这是「脱轨」的物理原因。',
+      '设小球质量 m、轻绳或轻杆长 R，在竖直平面内做圆周运动。以最低点为势能零点，机械能守恒：½mv₀²=½mv²+mgR(1−cosφ)，φ 为从最低点转过的圆心角。最高点 φ=π，v顶²=v₀²−4gR。最高点沿半径指向圆心：mg+T=mv顶²/R，其中 T 为杆/绳弹力（正号表示拉力指向圆心）。轻绳只能拉，要求 T≥0，临界 T=0 给出 v顶,min=√(gR)，代回能量得 v₀,min=√(5gR)；轻杆可提供支持力（T 可负），要求仅 v顶≥0（杆不松弛脱轨），临界 v顶=0，得 v₀,min=2√(gR)。一般位置 φ 处 T=m(v²/R+g cosφ)（cosφ 以最低点为零点偏角；在最高点 cosφ=−1），当绳模型中 T=0 且 v 仍为正时绳松弛，小球转为斜抛/自由落体，这是「脱轨」的物理原因。',
     l2Equations: [
       {
         label: '最高点向心力方程',
@@ -2684,7 +2684,7 @@ const ORBITAL_TRANSFER_ATOM: KnowledgeAtom = {
     l1Narrative:
       '牛顿在《原理》里设想：从高山水平抛出石头，速度足够大时它下落的弧线与地球曲率相合，就变成绕地卫星。1925 年德国工程师霍曼提出用一条与内外圆轨道相切的椭圆连接两条圆轨道，这就是霍曼转移轨道，至今仍是化学推进卫星变轨最省燃料的基本方案之一。中国探月工程中嫦娥五号、嫦娥六号的轨道修正与月地返回，也都在用万有引力、变轨点速度突变与能量账本这套语言。记住一句口诀：高轨低速大周期，但变轨瞬间要先加速再爬升。',
     l2University:
-      '中心天体质量 M，环绕天体质量 m≪M 时，引力提供向心力：GMm/r²=mv²/r=mω²r=m(4π²/T²)r。约去 m 得环绕速度 v=√(GM/r)、角速度 ω=√(GM/r³)、周期 T=2π√(r³/(GM))，可见 r 越大 v、ω 越小而 T 越大，即「高轨低速大周期」。霍曼转移用半长轴 a=(r₁+r₂)/2、离心率 e=(r₂−r₁)/(r₂+r₁) 的椭圆，内轨圆速度 v₁=√(GM/r₁)，转移椭圆近地点速度 v_p=√(GM(2/r₁−1/a))，第一次点火 Δv₁=v_p−v₁>0；远地点转移速度 v_a=√(GM(2/r₂−1/a))，外轨圆速度 v₂=√(GM/r₂)，第二次点火 Δv₂=v₂−v_a>0。变轨点速度关系：同一位置椭圆速度大于圆轨道速度（加速做离心运动），但到达高轨圆轨道后圆速度反而小于低轨圆速度；高轨机械能大于低轨，因为发动机做了正功。实际工程还需考虑有限推力段的损失、轨道倾角改变、摄动与多次修正。',
+      '中心天体质量 M，环绕天体质量 m≪M 时，引力提供向心力：GMm/r²=mv²/r=mω²r=m(4π²/T²)r。约去 m 得环绕速度 v=√(GM/r)、角速度 ω=√(GM/r³)、周期 T=2π√(r³/(GM))，可见 r 越大 v、ω 越小而 T 越大，即「高轨低速大周期」。霍曼转移用半长轴 a=(r₁+r₂)/2、离心率 e=(r₂−r₁)/(r₂+r₁) 的椭圆，内轨圆速度 v₁=√(GM/r₁)，转移椭圆近地点速度 v近=√(GM(2/r₁−1/a))，第一次点火 Δv₁=v近−v₁>0；远地点转移速度 v远=√(GM(2/r₂−1/a))，外轨圆速度 v₂=√(GM/r₂)，第二次点火 Δv₂=v₂−v远>0。变轨点速度关系：同一位置椭圆速度大于圆轨道速度（加速做离心运动），但到达高轨圆轨道后圆速度反而小于低轨圆速度；高轨机械能大于低轨，因为发动机做了正功。实际工程还需考虑有限推力段的损失、轨道倾角改变、摄动与多次修正。',
     l2Equations: [
       {
         label: '万有引力提供向心力',
@@ -3725,7 +3725,7 @@ const ELECTRIC_DEFLECTION_ATOM: KnowledgeAtom = {
     l1Narrative:
       '1897 年 J.J. 汤姆孙让阴极射线穿过平行板电场与磁场，通过偏转量测出粒子的荷质比，从而发现电子。电场中的类平抛模型正是这一实验的定量核心：平行板间 E=U/d 近似匀强，电场力 qE 使粒子在垂直板方向做匀加速运动，而沿板方向不受力、做匀速直线运动。后来的示波管用两对偏转极板分别在水平与竖直方向扫描，把电压信号变成屏幕上的波形——示波器的偏转灵敏度，就是由 y=qUL²/(2mdv₀²) 与 tanφ=qUL/(mdv₀²) 决定的。',
     l2University:
-      '平行板间（忽略边缘效应）匀强电场 E=U/d。带电粒子（电荷量 q、质量 m）以初速度 v₀ 沿板中线垂直进入电场：沿板方向不受力，t=L/v₀；垂直板方向受电场力 qE，加速度 a=qE/m=qU/(md)。偏转位移 y=½at²=qUL²/(2mdv₀²)，出射竖直分速度 v_y=at=qUL/(mdv₀)，速度偏角 tanφ=v_y/v₀=qUL/(mdv₀²)。粒子不打板条件为 y≤d/2（以中线入射）；先求 y 再与 d/2 比较。若粒子先经加速电压 U₁ 由静止加速，则 qU₁=½mv₀² → v₀²=2qU₁/m，代入得 y=U₂L²/(4U₁d)、tanφ=U₂L/(2U₁d)，与 q/m 无关，这是示波管偏转的关键。出电场后粒子做匀速直线运动，反向延长轨迹过极板中点（等效从 L/2 处射出），到距极板右端 D 的屏上总偏移 Y=y+D tanφ=(qUL/(2mdv₀²))(L/2+D)。若考虑重力，电子/质子通常忽略重力，带电油滴/小球常需计入；若 v 接近光速需用相对论动量，交变电压则需按粒子通过时间与周期关系分段/积分。',
+      '平行板间（忽略边缘效应）匀强电场 E=U/d。带电粒子（电荷量 q、质量 m）以初速度 v₀ 沿板中线垂直进入电场：沿板方向不受力，t=L/v₀；垂直板方向受电场力 qE，加速度 a=qE/m=qU/(md)。偏转位移 y=½at²=qUL²/(2mdv₀²)，出射竖直分速度 vᵧ=at=qUL/(mdv₀)，速度偏角 tanφ=vᵧ/v₀=qUL/(mdv₀²)。粒子不打板条件为 y≤d/2（以中线入射）；先求 y 再与 d/2 比较。若粒子先经加速电压 U₁ 由静止加速，则 qU₁=½mv₀² → v₀²=2qU₁/m，代入得 y=U₂L²/(4U₁d)、tanφ=U₂L/(2U₁d)，与 q/m 无关，这是示波管偏转的关键。出电场后粒子做匀速直线运动，反向延长轨迹过极板中点（等效从 L/2 处射出），到距极板右端 D 的屏上总偏移 Y=y+D tanφ=(qUL/(2mdv₀²))(L/2+D)。若考虑重力，电子/质子通常忽略重力，带电油滴/小球常需计入；若 v 接近光速需用相对论动量，交变电压则需按粒子通过时间与周期关系分段/积分。',
     l2Equations: [
       {
         label: '匀强电场与加速度',
@@ -3931,8 +3931,8 @@ const ELECTRIC_DEFLECTION_ATOM: KnowledgeAtom = {
           unit: 'm/s',
           vectorType: 'vector',
           role: 'kinematics',
-          signConvention: '沿电场力方向为正，v_y=at',
-          examPitfall: '出射合速度 v=√(v₀²+v_y²)，不能写成 v₀+v_y；偏角 tanφ=v_y/v₀。',
+          signConvention: '沿电场力方向为正，vᵧ=at',
+          examPitfall: '出射合速度 v=√(v₀²+vᵧ²)，不能写成 v₀+vᵧ；偏角 tanφ=vᵧ/v₀。',
           canvasTargetHint: '出射速度分解与竖直分量箭头 vy'
         },
         {
@@ -3942,7 +3942,7 @@ const ELECTRIC_DEFLECTION_ATOM: KnowledgeAtom = {
           unit: '°',
           vectorType: 'scalar',
           role: 'kinematics',
-          signConvention: '出射合速度与水平初速度方向的夹角，tanφ=v_y/v₀',
+          signConvention: '出射合速度与水平初速度方向的夹角，tanφ=vᵧ/v₀',
           examPitfall: 'φ 是速度偏角，位移偏角 θ 满足 tanφ=2tanθ，二者不能混用。',
           canvasTargetHint: '出射速度方向角弧与偏转角读数'
         }
@@ -3981,7 +3981,7 @@ const ELECTRIC_DEFLECTION_ATOM: KnowledgeAtom = {
           latex: `${symTex('vy', 'kinematics', 'v_y')} = ${symTex('a', 'acceleration', 'a')}${symTex('t', 'kinematics', 't')},\\qquad \\tan${symTex('phi', 'kinematics', '\\varphi')} = \\frac{${symTex('vy', 'kinematics', 'v_y')}}{${symTex('v0', 'kinematics', 'v_0')}} = \\frac{${symTex('q', 'neutral', 'q')}${symTex('U', 'energy', 'U')}${symTex('L', 'neutral', 'L')}}{${symTex('m', 'neutral', 'm')}${symTex('d', 'neutral', 'd')}${symTex('v0', 'kinematics', 'v_0')}^{2}}`,
           condition: '穿出电场或到达打板点；φ 为速度与水平方向夹角',
           cueWords: ['偏转角', 'tanφ', '出射速度'],
-          explanation: '竖直分速度 v_y=at，与水平 v₀ 合成得偏转角；类平抛有 tanφ=2tanθ（θ 为位移偏角）。'
+          explanation: '竖直分速度 vᵧ=at，与水平 v₀ 合成得偏转角；类平抛有 tanφ=2tanθ（θ 为位移偏角）。'
         },
         {
           id: 'ed-step-5',
@@ -4108,7 +4108,7 @@ const ELECTRIC_DEFLECTION_ATOM: KnowledgeAtom = {
         id: 'pf-ed-4',
         symbolKey: 'vy',
         title: '位移偏角与速度偏角混淆',
-        detail: 'y/L 是位移偏角、v_y/v₀ 是速度偏角，类平抛满足 tanφ=2tanθ；求屏上亮点要用速度方向延伸，不要用位移方向。'
+        detail: 'y/L 是位移偏角、vᵧ/v₀ 是速度偏角，类平抛满足 tanφ=2tanθ；求屏上亮点要用速度方向延伸，不要用位移方向。'
       }
     ],
     variants: [
@@ -4772,7 +4772,7 @@ const TRANSFORMER_AC_ATOM: KnowledgeAtom = {
     l1Narrative:
       '1831 年法拉第发现电磁感应：线圈中磁通量变化会产生感应电动势。1880 年代特斯拉与西屋公司发展交流发电、输电与变压器技术，使远距离高压输电成为可能：输送功率一定时电压越高电流越小，线路损耗 ΔP=I²R线 越小。理想变压器没有漏磁、没有铜损铁损，原、副线圈每匝电压相等，因此 U₁/n₁=U₂/n₂；能量守恒给出 P₁=P₂，单副线圈时电流比 I₁/I₂=n₂/n₁。分析动态电路要牢记「先副后原」：输入电压与匝数比先决定副线圈电压 U₂，负载 R 再决定 I₂=U₂/R，最后由功率/电流比决定原线圈 I₁。',
     l2University:
-      '理想变压器模型假设：铁芯无漏磁（全部磁通同时穿过原副线圈）、线圈电阻为零（无铜损）、铁芯无涡流与磁滞（无铁损）。由法拉第定律，每匝感应电动势相等，故 U₁/n₁=U₂/n₂（电表读有效值）。忽略损耗时输入功率等于输出功率：U₁I₁=U₂I₂，对单副线圈得 I₁/I₂=n₂/n₁；多副线圈时 U₁/n₁=U₂/n₂=U₃/n₃=…，P₁=P₂+P₃+…，安匝平衡 n₁I₁=n₂I₂+n₃I₃+…。从原边看进去的等效电阻 R_eq=(n₁/n₂)²R负载：匝比不变时负载减小（并联更多用电器）使 I₂增大、I₁增大、P₁增大，而 U₂不变。动态分析顺序固定：U₁、n₁、n₂ 决定 U₂→ 负载 R 决定 I₂→ 由 I₁=(n₂/n₁)I₂ 或功率相等定 I₁→ 原边功率 P₁=P₂。变压器不改变交流电频率与相位关系；真实变压器存在励磁电流、漏感、铁损与温升，效率 η=P₂/P₁<1。远距离输电：P送=U送I，ΔU=IR线，ΔP=I²R线=(P送/U送)²R线，用户功率 P用=P送−ΔP；高压直流输电（HVDC）在超长距离与海底电缆中可减少容性充电电流与线损。',
+      '理想变压器模型假设：铁芯无漏磁（全部磁通同时穿过原副线圈）、线圈电阻为零（无铜损）、铁芯无涡流与磁滞（无铁损）。由法拉第定律，每匝感应电动势相等，故 U₁/n₁=U₂/n₂（电表读有效值）。忽略损耗时输入功率等于输出功率：U₁I₁=U₂I₂，对单副线圈得 I₁/I₂=n₂/n₁；多副线圈时 U₁/n₁=U₂/n₂=U₃/n₃=…，P₁=P₂+P₃+…，安匝平衡 n₁I₁=n₂I₂+n₃I₃+…。从原边看进去的等效电阻 R等效=(n₁/n₂)²R负载：匝比不变时负载减小（并联更多用电器）使 I₂增大、I₁增大、P₁增大，而 U₂不变。动态分析顺序固定：U₁、n₁、n₂ 决定 U₂→ 负载 R 决定 I₂→ 由 I₁=(n₂/n₁)I₂ 或功率相等定 I₁→ 原边功率 P₁=P₂。变压器不改变交流电频率与相位关系；真实变压器存在励磁电流、漏感、铁损与温升，效率 η=P₂/P₁<1。远距离输电：P送=U送I，ΔU=IR线，ΔP=I²R线=(P送/U送)²R线，用户功率 P用=P送−ΔP；高压直流输电（HVDC）在超长距离与海底电缆中可减少容性充电电流与线损。',
     l2Equations: [
       {
         label: '理想变压器电压比与电流比',
@@ -4817,7 +4817,7 @@ const TRANSFORMER_AC_ATOM: KnowledgeAtom = {
     ],
     limitingCase: {
       title: '理想化极限：漏磁与损耗 → 0 时 U₁/U₂=n₁/n₂ 且 P₁=P₂',
-      parameterLabel: '漏磁通 Φ_leak → 0、铜损/铁损 → 0',
+      parameterLabel: '漏磁通 Φ漏 → 0、铜损/铁损 → 0',
       fromEquation: 'U_1=E_1+I_1r_1,\\quad U_2=E_2-I_2r_2,\\quad \\Phi_1=\\Phi_m+\\Phi_{\\text{leak}},\\quad \\eta=\\frac{P_2}{P_1}<1',
       toEquation: '\\frac{U_1}{U_2}=\\frac{n_1}{n_2},\\qquad P_1=P_2,\\qquad \\frac{I_1}{I_2}=\\frac{n_2}{n_1}',
       explanation:
@@ -5241,7 +5241,7 @@ const WAVE_VIBRATION_DUAL_ATOM: KnowledgeAtom = {
     },
     {
       key: 'xP',
-      label: '质点 P 的位置 x_P',
+      label: '质点 P 的位置 xₚ',
       symbolKey: 'xP',
       role: 'neutral',
       min: 0,
@@ -5257,12 +5257,12 @@ const WAVE_VIBRATION_DUAL_ATOM: KnowledgeAtom = {
   planetA: {
     l0WonderCaption:
       '同一列波，左边看的是「某一时刻整条波的形状」，右边看的是「某一个质点随时间的上下抖动」——两张图横轴不同，却讲着同一件事。',
-    l0PlayPrompt: '拖一拖振幅 A、波长 λ、周期 T 与质点 P 的位置 x_P，看左栏波形上 P 的上下运动如何同步画进右栏振动图。',
+    l0PlayPrompt: '拖一拖振幅 A、波长 λ、周期 T 与质点 P 的位置 xₚ，看左栏波形上 P 的上下运动如何同步画进右栏振动图。',
     l1StoryTitle: '从傅里叶的波形分解到「波形图 vs 振动图」',
     l1Narrative:
       '1822 年傅里叶在《热的解析理论》中提出用正弦/余弦级数分解复杂周期运动，为波动分析提供了通用语言。机械波传播时，介质中各质点只在自己平衡位置附近振动，并不随波迁移；把某一时刻各质点的位移画出来就是波形图 y–x（横轴是位置），把某一质点各时刻的位移画出来就是振动图 y–t（横轴是时间）。两张图看似相似，读法完全不同：波形图给出波长 λ 与同一时刻的空间分布，振动图给出周期 T 与同一质点的历史；波速 v=λ/T 把两把尺子联系起来。高考常把两图并排，考传播方向判断、质点振动方向、多解与相位推算。',
     l2University:
-      '一列沿 x 正方向传播的简谐横波可写为 y(x,t)=A sin(kx−ωt+φ₀)，其中波数 k=2π/λ、角频率 ω=2π/T=2πf，波速 v=ω/k=λ/T=λf。波形图是固定 t=t₀ 时的 y–x 曲线（空间快照），相邻同相点间距为 λ；振动图是固定 x=x₀ 时的 y–t 曲线（时间记录），相邻同相时刻间距为 T。质点振动速度 v_y=∂y/∂t=−Aω cos(kx−ωt+φ₀)，与波形斜率 ∂y/∂x=A k cos(...) 满足 v_y=−v·(∂y/∂x)，这正是「上下坡法/同侧法」的数学表达：波向右传时，波形上坡段质点向下运动、下坡段向上运动（视符号约定）。相位差 Δφ=2πΔx/λ=ωΔt=2πΔt/T；波传播距离 Δx 用时 Δt=Δx/v。若传播方向未知，Δx=nλ+Δx₀ 或 Δt=nT+Δt₀ 出现多解；两图互推要先看横轴判图种、读 A/λ/T、定传播方向或初相，再写振动/波动方程。简谐波是线性波动方程 ∂²y/∂t²=v²∂²y/∂x² 的基本解，任意复杂波形可由傅里叶叠加；色散介质中不同波长波速不同，波包以群速度传播。',
+      '一列沿 x 正方向传播的简谐横波可写为 y(x,t)=A sin(kx−ωt+φ₀)，其中波数 k=2π/λ、角频率 ω=2π/T=2πf，波速 v=ω/k=λ/T=λf。波形图是固定 t=t₀ 时的 y–x 曲线（空间快照），相邻同相点间距为 λ；振动图是固定 x=x₀ 时的 y–t 曲线（时间记录），相邻同相时刻间距为 T。质点振动速度 vᵧ=∂y/∂t=−Aω cos(kx−ωt+φ₀)，与波形斜率 ∂y/∂x=A k cos(...) 满足 vᵧ=−v·(∂y/∂x)，这正是「上下坡法/同侧法」的数学表达：波向右传时，波形上坡段质点向下运动、下坡段向上运动（视符号约定）。相位差 Δφ=2πΔx/λ=ωΔt=2πΔt/T；波传播距离 Δx 用时 Δt=Δx/v。若传播方向未知，Δx=nλ+Δx₀ 或 Δt=nT+Δt₀ 出现多解；两图互推要先看横轴判图种、读 A/λ/T、定传播方向或初相，再写振动/波动方程。简谐波是线性波动方程 ∂²y/∂t²=v²∂²y/∂x² 的基本解，任意复杂波形可由傅里叶叠加；色散介质中不同波长波速不同，波包以群速度传播。',
     l2Equations: [
       {
         label: '波速、频率与角频率',
@@ -5277,7 +5277,7 @@ const WAVE_VIBRATION_DUAL_ATOM: KnowledgeAtom = {
       {
         label: '质点 P 的振动方程',
         latex: 'y_P(t)=A\\sin\\!\\left(\\frac{2\\pi x_P}{\\lambda}-\\frac{2\\pi t}{T}+\\varphi_0\\right)',
-        note: '波形图取固定 t 看各 x；振动图取固定 x_P 看各 t。'
+        note: '波形图取固定 t 看各 x；振动图取固定 xₚ 看各 t。'
       },
       {
         label: '相位差与多解',
@@ -5396,8 +5396,8 @@ const WAVE_VIBRATION_DUAL_ATOM: KnowledgeAtom = {
           unit: 'm',
           vectorType: 'scalar',
           role: 'neutral',
-          signConvention: '沿波传播方向的位置坐标，画布限制在 0≤x_P≤λ',
-          examPitfall: '质点 P 不随波迁移；x_P 是它在平衡位置的位置坐标，不是它走过的路程。',
+          signConvention: '沿波传播方向的位置坐标，画布限制在 0≤xₚ≤λ',
+          examPitfall: '质点 P 不随波迁移；xₚ 是它在平衡位置的位置坐标，不是它走过的路程。',
           canvasTargetHint: '左栏质点 P 标记与位置滑块'
         },
         {
@@ -5452,7 +5452,7 @@ const WAVE_VIBRATION_DUAL_ATOM: KnowledgeAtom = {
           vectorType: 'scalar',
           role: 'kinematics',
           signConvention: 'ω=2π/T，取正值',
-          examPitfall: 'ω 是相位变化率，不是质点振动速度；质点速度 v_y=−Aω cos(kx−ωt)。',
+          examPitfall: 'ω 是相位变化率，不是质点振动速度；质点速度 vᵧ=−Aω cos(kx−ωt)。',
           canvasTargetHint: '振动相位弧与右栏周期读数'
         }
       ],
@@ -5490,7 +5490,7 @@ const WAVE_VIBRATION_DUAL_ATOM: KnowledgeAtom = {
           latex: `${symTex('y', 'energy', 'y')}_P = ${symTex('A', 'neutral', 'A')}\\sin\\!\\left(\\frac{2\\pi ${symTex('xP', 'neutral', 'x_P')}}{${symTex('lambda', 'neutral', '\\lambda')}} - \\frac{2\\pi ${symTex('t', 'kinematics', 't')}}{${symTex('T', 'kinematics', 'T')}}\\right)`,
           condition: '左栏波形图给出 P 在 t 时刻的当前位置，右栏振动图给出 P 在不同 t 的位移曲线',
           cueWords: ['振动方程', 'y-t 图', '相位'],
-          explanation: '把 x=x_P 代入波动方程即得 P 的振动方程；在 t=0 时可求初位移与振动方向。'
+          explanation: '把 x=xₚ 代入波动方程即得 P 的振动方程；在 t=0 时可求初位移与振动方向。'
         },
         {
           id: 'wv-step-5',
@@ -5562,8 +5562,8 @@ const WAVE_VIBRATION_DUAL_ATOM: KnowledgeAtom = {
           },
           summary: (direction) =>
             direction === 'up'
-              ? 'x_P 增大：质点 P 沿 x 轴右移，其初相与当前位移 y 按 2πx_P/λ 周期变化（非单调），需从波形图/振动图重新读相位；A、λ、T、v、f、ω 不变。'
-              : 'x_P 减小：P 左移，相位与位移 y 按同一周期关系变化，波形与波速参数不变。'
+              ? 'xₚ 增大：质点 P 沿 x 轴右移，其初相与当前位移 y 按 2πxₚ/λ 周期变化（非单调），需从波形图/振动图重新读相位；A、λ、T、v、f、ω 不变。'
+              : 'xₚ 减小：P 左移，相位与位移 y 按同一周期关系变化，波形与波速参数不变。'
         }
       ]
     },
@@ -5595,13 +5595,13 @@ const WAVE_VIBRATION_DUAL_ATOM: KnowledgeAtom = {
         id: 'pf-wv-2',
         symbolKey: 'xP',
         title: '以为质点随波迁移',
-        detail: '机械波传播振动形式与能量，质点 P 只在平衡位置附近上下振动，不随波向前移动；x_P 是其平衡位置坐标。'
+        detail: '机械波传播振动形式与能量，质点 P 只在平衡位置附近上下振动，不随波向前移动；xₚ 是其平衡位置坐标。'
       },
       {
         id: 'pf-wv-3',
         symbolKey: 'v',
         title: '把波速当成质点振动速度',
-        detail: '波速 v=λ/T 是波形平移速度，由介质决定；质点振动速度随时间变化，最大值 v_max=Aω，二者不是一回事。'
+        detail: '波速 v=λ/T 是波形平移速度，由介质决定；质点振动速度随时间变化，最大值 v最大=Aω，二者不是一回事。'
       },
       {
         id: 'pf-wv-4',
@@ -5616,16 +5616,16 @@ const WAVE_VIBRATION_DUAL_ATOM: KnowledgeAtom = {
         title: '变式 1：由双图求波速与 P 点初位移',
         sourceTag: '机械波双图高频',
         prompt:
-          '一列简谐横波沿 x 轴正方向传播，振幅 A=2 cm、波长 λ=2 m、周期 T=2 s。质点 P 位于 x_P=0.5 m 处，t=0 时波形如图 y=A sin(2π(x/λ−t/T))。求波速、频率，以及 t=0 时 P 的位移。',
+          '一列简谐横波沿 x 轴正方向传播，振幅 A=2 cm、波长 λ=2 m、周期 T=2 s。质点 P 位于 xₚ=0.5 m 处，t=0 时波形如图 y=A sin(2π(x/λ−t/T))。求波速、频率，以及 t=0 时 P 的位移。',
         options: [
-          'v=1 m/s，f=0.5 Hz；t=0 时 y_P=2 cm（波峰）',
-          'v=1 m/s，f=0.5 Hz；t=0 时 y_P=0 cm',
-          'v=2 m/s，f=1 Hz；t=0 时 y_P=2 cm',
-          'v=1 m/s，f=2 Hz；t=0 时 y_P=2 cm'
+          'v=1 m/s，f=0.5 Hz；t=0 时 yₚ=2 cm（波峰）',
+          'v=1 m/s，f=0.5 Hz；t=0 时 yₚ=0 cm',
+          'v=2 m/s，f=1 Hz；t=0 时 yₚ=2 cm',
+          'v=1 m/s，f=2 Hz；t=0 时 yₚ=2 cm'
         ],
         correctIndex: 0,
         solution:
-          'v=λ/T=2/2=1 m/s；f=1/T=0.5 Hz；ω=2π/T=π rad/s。t=0 时 y_P=A sin(2πx_P/λ)=2×sin(2π×0.5/2)=2×sin(π/2)=2 cm，处于波峰。',
+          'v=λ/T=2/2=1 m/s；f=1/T=0.5 Hz；ω=2π/T=π rad/s。t=0 时 yₚ=A sin(2πxₚ/λ)=2×sin(2π×0.5/2)=2×sin(π/2)=2 cm，处于波峰。',
         canvasPreset: { A: 2, lambda: 2, T: 2, xP: 0.5 },
         presetLabel: 'A=2 cm, λ=2 m, T=2 s, x_P=0.5 m'
       },
@@ -5634,7 +5634,7 @@ const WAVE_VIBRATION_DUAL_ATOM: KnowledgeAtom = {
         title: '变式 2：不同波长周期下的 P 点位移',
         sourceTag: '双图联动变式',
         prompt:
-          '一列沿 x 轴正方向传播的简谐横波，振幅 A=4 cm、波长 λ=4 m、周期 T=2 s，质点 P 位于 x_P=0.5 m 处。求波速与 t=0 时 P 的位移 y_P。',
+          '一列沿 x 轴正方向传播的简谐横波，振幅 A=4 cm、波长 λ=4 m、周期 T=2 s，质点 P 位于 xₚ=0.5 m 处。求波速与 t=0 时 P 的位移 yₚ。',
         options: [
           'v=2 m/s，y_P=2√2 cm≈2.83 cm',
           'v=2 m/s，y_P=4 cm',
@@ -5643,7 +5643,7 @@ const WAVE_VIBRATION_DUAL_ATOM: KnowledgeAtom = {
         ],
         correctIndex: 0,
         solution:
-          'v=λ/T=4/2=2 m/s；f=0.5 Hz；ω=2π/T=π rad/s。t=0 时 y_P=A sin(2πx_P/λ)=4×sin(2π×0.5/4)=4×sin(π/4)=4×√2/2≈2.83 cm。',
+          'v=λ/T=4/2=2 m/s；f=0.5 Hz；ω=2π/T=π rad/s。t=0 时 yₚ=A sin(2πxₚ/λ)=4×sin(2π×0.5/4)=4×sin(π/4)=4×√2/2≈2.83 cm。',
         canvasPreset: { A: 4, lambda: 4, T: 2, xP: 0.5 },
         presetLabel: 'A=4 cm, λ=4 m, T=2 s, x_P=0.5 m'
       }

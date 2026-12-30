@@ -55,24 +55,24 @@ const ORBITALS: OrbitalDef[] = [
     sliceNormal: [0, 0, 1], sliceU: [1, 0, 0], sliceV: [0, 1, 0], nodeDirs: []
   },
   {
-    name: '2p_z', n: 2, l: 1, m: '0', cut: 16, radialK: 5, radialTheta: 1,
+    name: '2pz', n: 2, l: 1, m: '0', cut: 16, radialK: 5, radialTheta: 1,
     accept: (_x, _y, z, r) => (z / r) * (z / r), phase: (_x, _y, z) => Math.sign(z),
     sliceNormal: [1, 0, 0], sliceU: [0, 1, 0], sliceV: [0, 0, 1], nodeDirs: [[1, 0]]
   },
   {
-    name: '2p_x', n: 2, l: 1, m: '±1', cut: 16, radialK: 5, radialTheta: 1,
+    name: '2px', n: 2, l: 1, m: '±1', cut: 16, radialK: 5, radialTheta: 1,
     accept: (x, _y, _z, r) => (x / r) * (x / r), phase: (x) => Math.sign(x),
     sliceNormal: [0, 0, 1], sliceU: [1, 0, 0], sliceV: [0, 1, 0], nodeDirs: [[0, 1]]
   },
   {
-    name: '3d_z²', n: 3, l: 2, m: '0', cut: 30, radialK: 7, radialTheta: 1.5,
+    name: '3dz²', n: 3, l: 2, m: '0', cut: 30, radialK: 7, radialTheta: 1.5,
     accept: (_x, _y, z, r) => { const t = (3 * z * z - r * r) / (r * r); return (t * t) / 4; },
     phase: (_x, _y, z) => Math.sign(3 * z * z - 1),
     sliceNormal: [1, 0, 0], sliceU: [0, 1, 0], sliceV: [0, 0, 1],
     nodeDirs: [[1, 1 / Math.SQRT2], [1, -1 / Math.SQRT2]]
   },
   {
-    name: '3d_xy', n: 3, l: 2, m: '±2', cut: 30, radialK: 7, radialTheta: 1.5,
+    name: '3dxy', n: 3, l: 2, m: '±2', cut: 30, radialK: 7, radialTheta: 1.5,
     accept: (x, y, _z, r) => (4 * x * x * y * y) / (r * r * r * r), phase: (x, y) => Math.sign(x * y),
     sliceNormal: [0, 0, 1], sliceU: [1, 0, 0], sliceV: [0, 1, 0], nodeDirs: [[1, 0], [0, 1]]
   }

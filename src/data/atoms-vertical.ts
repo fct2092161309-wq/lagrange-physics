@@ -92,7 +92,7 @@ const PROJECTILE_ATOM: KnowledgeAtom = {
     l1Narrative:
       '1638 年，伽利略在《关于两门新科学的对话》中把抛体运动拆成两件互不干扰的事：水平方向匀速前进，竖直方向自由下落。二者叠加，轨迹就是一条抛物线。近半个世纪后，牛顿在《原理》中进一步指出：若把石头抛得足够快，它下落的弧线会与地球曲率相合，于是「落地」变成「绕地」。同一套引力抛体语言，既描述操场上的铅球，也描述月球与嫦娥返回器的再入轨迹。',
     l2University:
-      '在匀强引力场近似下，以抛出点为原点、水平向右为 x 轴、竖直向下为 y 轴，有 x=v₀t、y=½gt²。消去 t 得轨迹 y=(g/2v₀²)x²，是抛物线；飞行时间 t=√(2h/g) 只由竖直高度与 g 决定，水平射程 x_max=v₀√(2h/g) 才与 v₀ 成正比。落地速度由机械能守恒或分量合成给出 v=√(v₀²+2gh)，方向 tanθ=v_y/v₀。从分析力学看，这是均匀势场 V=mg y 下的欧拉—拉格朗日方程；从广义相对论看，自由落体是弯曲时空中的测地线，平抛抛物线只是弱场低速、小射程下的局部近似。',
+      '在匀强引力场近似下，以抛出点为原点、水平向右为 x 轴、竖直向下为 y 轴，有 x=v₀t、y=½gt²。消去 t 得轨迹 y=(g/2v₀²)x²，是抛物线；飞行时间 t=√(2h/g) 只由竖直高度与 g 决定，水平射程 x最大=v₀√(2h/g) 才与 v₀ 成正比。落地速度由机械能守恒或分量合成给出 v=√(v₀²+2gh)，方向 tanθ=vᵧ/v₀。从分析力学看，这是均匀势场 V=mg y 下的欧拉—拉格朗日方程；从广义相对论看，自由落体是弯曲时空中的测地线，平抛抛物线只是弱场低速、小射程下的局部近似。',
     l2Equations: [
       {
         label: '水平与竖直分运动',
@@ -132,11 +132,11 @@ const PROJECTILE_ATOM: KnowledgeAtom = {
     ],
     limitingCase: {
       title: '球面极限退化：球面引力 → 平直重力场抛物线',
-      parameterLabel: '射程与地球半径之比 x / R_E → 0',
+      parameterLabel: '射程与地球半径之比 x / R地 → 0',
       fromEquation: '\\ddot{\\mathbf r}=-\\frac{GM}{r^{3}}\\mathbf r',
       toEquation: 'y=\\frac{g}{2v_0^{2}}x^{2},\\qquad g=\\frac{GM}{R_E^{2}}',
       explanation:
-        '当水平射程远小于地球半径时，引力方向近似保持竖直向下、大小近似常量 g=GM/R_E²，球面中心引力问题局部退化为匀强重力场中的平抛抛物线；若射程可与地球半径相比，就必须回到中心力场/轨道方程，不能再用平面抛物线。'
+        '当水平射程远小于地球半径时，引力方向近似保持竖直向下、大小近似常量 g=GM/R地²，球面中心引力问题局部退化为匀强重力场中的平抛抛物线；若射程可与地球半径相比，就必须回到中心力场/轨道方程，不能再用平面抛物线。'
     },
     l3Frontier:
       '平抛是作用量原理在均匀引力场中的最简解：拉格朗日量 L=½m(ẋ²+ẏ²)−mgy 给出匀速水平与匀加速竖直。更深处，等效原理把「引力」局域地消去为自由落体惯性系，而广义相对论把天体运动写成时空度规下的测地线；牛顿抛体只是弱场、低速、小射程的极限。2024 年嫦娥六号月背采样返回采用半弹道跳跃式再入，2024—2026 年可重复使用火箭的垂直回收制导，都是引力场中抛体/轨道动力学在工程边界上的延伸。',
@@ -233,7 +233,7 @@ const PROJECTILE_ATOM: KnowledgeAtom = {
           vectorType: 'vector',
           role: 'kinematics',
           signConvention: '竖直向下为正',
-          examPitfall: '落地合速度不是 v_y，需与 v₀ 矢量合成。',
+          examPitfall: '落地合速度不是 vᵧ，需与 v₀ 矢量合成。',
           canvasTargetHint: '小球竖直速度分量箭头'
         },
         {
@@ -273,16 +273,16 @@ const PROJECTILE_ATOM: KnowledgeAtom = {
           latex: `${symTex('vy', 'kinematics', 'v_y')}=${symTex('g', 'acceleration', 'g')}${symTex('t', 'kinematics', 't')}=\\sqrt{2${symTex('g', 'acceleration', 'g')}${symTex('h', 'neutral', 'h')}}`,
           condition: '竖直方向匀加速，初速度为 0',
           cueWords: ['落地速度', '竖直分速度', '末速度'],
-          explanation: '由 v_y=gt 或 v_y²=2gh 求竖直分量。'
+          explanation: '由 vᵧ=gt 或 vᵧ²=2gh 求竖直分量。'
         },
         {
           id: 'proj-step-4',
           parentId: 'proj-step-2',
           title: '合成落地速度',
           latex: `${symTex('v', 'kinematics', 'v')}=\\sqrt{${symTex('v0', 'kinematics', 'v_0')}^{2}+${symTex('vy', 'kinematics', 'v_y')}^{2}}=\\sqrt{${symTex('v0', 'kinematics', 'v_0')}^{2}+2${symTex('g', 'acceleration', 'g')}${symTex('h', 'neutral', 'h')}}`,
-          condition: '速度矢量合成；方向 tanθ=v_y/v₀',
+          condition: '速度矢量合成；方向 tanθ=vᵧ/v₀',
           cueWords: ['合速度', '速度大小', '与水平方向夹角'],
-          explanation: '水平分速度仍是 v₀，竖直分速度为 v_y，二者垂直合成。'
+          explanation: '水平分速度仍是 v₀，竖直分速度为 vᵧ，二者垂直合成。'
         },
         {
           id: 'proj-step-5',
@@ -308,8 +308,8 @@ const PROJECTILE_ATOM: KnowledgeAtom = {
           effects: { h: 'up', t: 'up', x: 'up', vy: 'up', v: 'up' },
           summary: (direction) =>
             direction === 'up'
-              ? 'h 增大：飞行时间 t 变长、射程 x 变远，落地竖直分速度 v_y 与合速度 v 都变大。'
-              : 'h 减小：飞行时间 t 变短、射程 x 变近，落地竖直分速度 v_y 与合速度 v 都变小。'
+              ? 'h 增大：飞行时间 t 变长、射程 x 变远，落地竖直分速度 vᵧ 与合速度 v 都变大。'
+              : 'h 减小：飞行时间 t 变短、射程 x 变近，落地竖直分速度 vᵧ 与合速度 v 都变小。'
         },
         {
           paramKey: 'g',
@@ -335,7 +335,7 @@ const PROJECTILE_ATOM: KnowledgeAtom = {
       {
         step: '03',
         title: '再合成求量',
-        detail: '射程 x=v₀t，落地竖直速度 v_y=gt，合速度 v=√(v₀²+v_y²)，方向 tanθ=v_y/v₀。'
+        detail: '射程 x=v₀t，落地竖直速度 vᵧ=gt，合速度 v=√(v₀²+vᵧ²)，方向 tanθ=vᵧ/v₀。'
       }
     ],
     pitfalls: [
@@ -520,7 +520,7 @@ const PENDULUM_ATOM: KnowledgeAtom = {
     l1Narrative:
       '传说 1583 年伽利略在比萨教堂观察吊灯摆动，发现小角摆动无论幅度大小，往返一次的时间几乎相同。后来惠更斯把摆用于摆钟，物理学家又用单摆测量当地重力加速度。为什么周期与振幅无关？因为小角下回复力与位移成正比，正弦形状的轨迹在时间上采样为余弦——这正是「简谐」二字的意义。',
     l2University:
-      '简谐运动由线性回复力 F=−kx 定义，微分方程为 ẍ+ω²x=0，解为 x=A cos(ωt+φ)，ω=√(k/m)。单摆沿切向的回复力为 −mg sinθ；当最大摆角 θ_max 很小（sinθ≈θ）时，化为 F≈−(mg/L)x，等效劲度 k=mg/L，于是 ω=√(g/L)、T=2π√(L/g)。周期只依赖摆长与当地重力加速度，与振幅、摆球质量无关；大角时 sinθ<θ，实际周期会随振幅增大而变长，需要椭圆积分修正。',
+      '简谐运动由线性回复力 F=−kx 定义，微分方程为 ẍ+ω²x=0，解为 x=A cos(ωt+φ)，ω=√(k/m)。单摆沿切向的回复力为 −mg sinθ；当最大摆角 θ最大 很小（sinθ≈θ）时，化为 F≈−(mg/L)x，等效劲度 k=mg/L，于是 ω=√(g/L)、T=2π√(L/g)。周期只依赖摆长与当地重力加速度，与振幅、摆球质量无关；大角时 sinθ<θ，实际周期会随振幅增大而变长，需要椭圆积分修正。',
     l2Equations: [
       {
         label: '简谐运动微分方程与位移',
@@ -567,7 +567,7 @@ const PENDULUM_ATOM: KnowledgeAtom = {
         '当最大摆角 A 足够小时（通常 A≤5° 或约 0.1 rad），泰勒展开 sinθ=θ−θ³/6+… 中高阶项可忽略，非线性方程线性化为简谐方程，周期与振幅无关；当 A 增大到 20° 以上时，θ³ 项不可忽略，周期随振幅增大而变长。'
     },
     l3Frontier:
-      '谐振子是经典力学与量子场论共同的「原子模型」：经典单摆的小角极限是一条二次势阱，量子化后得到等间距能级 E_n=(n+½)ħω，成为量子光学、超导量子比特与引力波探测器悬挂隔振的公共语言。诺特定理把时间平移对称性对应到能量守恒，而拉格朗日/哈密顿力学则把单摆纳入作用量框架。2024—2026 年的精密测量与量子传感（如光晶格钟、超导电路量子比特）仍在不断检验与利用这些谐振子原理。',
+      '谐振子是经典力学与量子场论共同的「原子模型」：经典单摆的小角极限是一条二次势阱，量子化后得到等间距能级 Eₙ=(n+½)ħω，成为量子光学、超导量子比特与引力波探测器悬挂隔振的公共语言。诺特定理把时间平移对称性对应到能量守恒，而拉格朗日/哈密顿力学则把单摆纳入作用量框架。2024—2026 年的精密测量与量子传感（如光晶格钟、超导电路量子比特）仍在不断检验与利用这些谐振子原理。',
     l3References: [
       {
         citation: 'Galileo Galilei, Discourses and Mathematical Demonstrations Relating to Two New Sciences',
@@ -958,7 +958,7 @@ const EM_ROD_ATOM: KnowledgeAtom = {
     l1Narrative:
       '1831 年，法拉第发现磁铁与线圈的相对运动会在导线中激起电流，第一次把「磁」变成「电」的持续来源。后来麦克斯韦用变化的磁通量与涡旋电场把这一现象写成场方程，并预言电磁波。中学里的单杆切割模型，是法拉第电磁感应定律在「平动导体、匀强磁场」下最简洁的特例，也是发电机、电磁阻尼与动态电路的共同起点。',
     l2University:
-      '动生电动势来自洛伦兹力对导体中自由电荷的非静电力做功：单位电荷沿棒的能量转换 ε=∫(v×B)·dl，当 B、L、v 两两垂直时 ε=BLv。把棒看成内阻为零（或计入总电阻）的电源，闭合回路中 I=ε/R；棒受到安培力 F=BIL=B²L²v/R，方向恒阻碍相对运动（楞次定律）。若恒力 F₀ 拉动，杆加速至安培力与 F₀ 平衡时达到收尾速度 v_m=F₀R/(B²L²)；竖直下落时 F₀=mg。能量上，外力功率在稳定阶段全部转为焦耳热 P=ε²/R=F₀v_m。',
+      '动生电动势来自洛伦兹力对导体中自由电荷的非静电力做功：单位电荷沿棒的能量转换 ε=∫(v×B)·dl，当 B、L、v 两两垂直时 ε=BLv。把棒看成内阻为零（或计入总电阻）的电源，闭合回路中 I=ε/R；棒受到安培力 F=BIL=B²L²v/R，方向恒阻碍相对运动（楞次定律）。若恒力 F₀ 拉动，杆加速至安培力与 F₀ 平衡时达到收尾速度 vₘ=F₀R/(B²L²)；竖直下落时 F₀=mg。能量上，外力功率在稳定阶段全部转为焦耳热 P=ε²/R=F₀vₘ。',
     l2Equations: [
       {
         label: '动生电动势',
@@ -1132,7 +1132,7 @@ const EM_ROD_ATOM: KnowledgeAtom = {
           vectorType: 'scalar',
           role: 'kinematics',
           signConvention: '加速度为零时的稳定速度，方向沿恒力',
-          examPitfall: '收尾速度对应 a=0 的平衡条件 F₀=B²L²v_m/R，不是任意时刻的 v。',
+          examPitfall: '收尾速度对应 a=0 的平衡条件 F₀=B²L²vₘ/R，不是任意时刻的 v。',
           canvasTargetHint: '收尾速度虚线刻度与平衡标注'
         },
         {
@@ -1181,7 +1181,7 @@ const EM_ROD_ATOM: KnowledgeAtom = {
           latex: `${symTex('vm', 'kinematics', 'v_m')}=\\frac{${symTex('F0', 'force', 'F_0')}${symTex('R', 'neutral', 'R')}}{${symTex('B', 'field', 'B')}^{2}${symTex('L', 'neutral', 'L')}^{2}}`,
           condition: '恒力 F₀ 驱动、达到 a=0 的稳定状态；竖直下落 F₀=mg',
           cueWords: ['收尾速度', '最大速度', '稳定速度', '匀速'],
-          explanation: '当安培力增大到等于恒力 F₀ 时加速度为零，速度达到稳定值 v_m。'
+          explanation: '当安培力增大到等于恒力 F₀ 时加速度为零，速度达到稳定值 vₘ。'
         },
         {
           id: 'em-step-5',
@@ -1199,32 +1199,32 @@ const EM_ROD_ATOM: KnowledgeAtom = {
           effects: { B: 'up', E: 'up', I: 'up', F: 'up', P: 'up', vm: 'down' },
           summary: (direction) =>
             direction === 'up'
-              ? 'B 增大：E∝B、I∝B、F∝B²、P∝B² 都增大，恒力收尾速度 v_m∝1/B² 变小。'
-              : 'B 减小：E、I、F、P 都减小，恒力收尾速度 v_m 变大。'
+              ? 'B 增大：E∝B、I∝B、F∝B²、P∝B² 都增大，恒力收尾速度 vₘ∝1/B² 变小。'
+              : 'B 减小：E、I、F、P 都减小，恒力收尾速度 vₘ 变大。'
         },
         {
           paramKey: 'L',
           effects: { L: 'up', E: 'up', I: 'up', F: 'up', P: 'up', vm: 'down' },
           summary: (direction) =>
             direction === 'up'
-              ? 'L 增大：E∝L、I∝L、F∝L²、P∝L² 都增大，恒力收尾速度 v_m∝1/L² 变小。'
-              : 'L 减小：E、I、F、P 都减小，恒力收尾速度 v_m 变大。'
+              ? 'L 增大：E∝L、I∝L、F∝L²、P∝L² 都增大，恒力收尾速度 vₘ∝1/L² 变小。'
+              : 'L 减小：E、I、F、P 都减小，恒力收尾速度 vₘ 变大。'
         },
         {
           paramKey: 'v',
           effects: { v: 'up', E: 'up', I: 'up', F: 'up', P: 'up', vm: 'invariant' },
           summary: (direction) =>
             direction === 'up'
-              ? 'v 增大：E∝v、I∝v、F∝v、P∝v² 增大；收尾速度 v_m 由恒力平衡决定，与当前 v 无关。'
-              : 'v 减小：E、I、F、P 都减小；收尾速度 v_m 由恒力平衡决定，与当前 v 无关。'
+              ? 'v 增大：E∝v、I∝v、F∝v、P∝v² 增大；收尾速度 vₘ 由恒力平衡决定，与当前 v 无关。'
+              : 'v 减小：E、I、F、P 都减小；收尾速度 vₘ 由恒力平衡决定，与当前 v 无关。'
         },
         {
           paramKey: 'R',
           effects: { R: 'up', E: 'invariant', I: 'down', F: 'down', P: 'down', vm: 'up' },
           summary: (direction) =>
             direction === 'up'
-              ? 'R 增大：电动势 E 不变，电流 I、安培力 F 与电功率 P 减小，恒力收尾速度 v_m 变大。'
-              : 'R 减小：电动势 E 不变，电流 I、安培力 F 与电功率 P 增大，恒力收尾速度 v_m 变小。'
+              ? 'R 增大：电动势 E 不变，电流 I、安培力 F 与电功率 P 减小，恒力收尾速度 vₘ 变大。'
+              : 'R 减小：电动势 E 不变，电流 I、安培力 F 与电功率 P 增大，恒力收尾速度 vₘ 变小。'
         }
       ]
     },
@@ -1242,7 +1242,7 @@ const EM_ROD_ATOM: KnowledgeAtom = {
       {
         step: '03',
         title: '列力与能量方程',
-        detail: '动态问题列牛顿第二定律，收尾时 a=0 得 F₀=B²L²v_m/R；能量问题用 Q=Fx−ΔE_k 或 P=E²/R=Fv 核算。'
+        detail: '动态问题列牛顿第二定律，收尾时 a=0 得 F₀=B²L²vₘ/R；能量问题用 Q=Fx−ΔEₖ 或 P=E²/R=Fv 核算。'
       }
     ],
     pitfalls: [
@@ -1296,11 +1296,11 @@ const EM_ROD_ATOM: KnowledgeAtom = {
         title: '变式 2：恒力驱动求收尾速度',
         sourceTag: '电磁感应压轴变式',
         prompt:
-          '光滑水平导轨间距 L=1.0 m，磁感应强度 B=0.5 T，回路总电阻 R=2.0 Ω。用恒力 F₀=1.0 N 沿导轨拉动金属棒，求金属棒稳定后的收尾速度 v_m。',
+          '光滑水平导轨间距 L=1.0 m，磁感应强度 B=0.5 T，回路总电阻 R=2.0 Ω。用恒力 F₀=1.0 N 沿导轨拉动金属棒，求金属棒稳定后的收尾速度 vₘ。',
         options: ['8 m/s', '4 m/s', '2 m/s', '16 m/s'],
         correctIndex: 0,
         solution:
-          '收尾时 a=0，安培力与恒力平衡：F₀=B²L²v_m/R，故 v_m=F₀R/(B²L²)=1.0×2.0/(0.5²×1.0²)=8 m/s。',
+          '收尾时 a=0，安培力与恒力平衡：F₀=B²L²vₘ/R，故 vₘ=F₀R/(B²L²)=1.0×2.0/(0.5²×1.0²)=8 m/s。',
         canvasPreset: { B: 0.5, L: 1, v: 8, R: 2 },
         presetLabel: 'B=0.5 T, L=1.0 m, v_m=8 m/s, R=2.0 Ω'
       }

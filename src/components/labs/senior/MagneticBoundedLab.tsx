@@ -3,6 +3,7 @@ import type { FC } from 'react';
 import type { LabRuntimeProps } from '../../../types/lagrange';
 import { semanticColor } from '../../../lib/semantic';
 import { CANVAS_FONT_SANS, CANVAS_FONT_MONO } from '../../../lib/theme';
+import { formatSci } from '../../../lib/formatMath';
 
 interface HitTarget {
   sym: string;
@@ -607,7 +608,7 @@ export const MagneticBoundedLab: FC<LabRuntimeProps> = ({
       ctx.fillStyle = cNeutral;
       ctx.fillText(
         fitText(
-          `B=${B.toFixed(2)}T  v=${(v / 1e6).toFixed(2)}×10⁶m/s  q/m=${qm.toExponential(1)}C/kg`,
+          `B=${B.toFixed(2)} T  v=${(v / 1e6).toFixed(2)}×10⁶ m/s  q/m=${formatSci(qm, 1)} C/kg`,
           hudMaxW
         ),
         hudX,
@@ -653,7 +654,7 @@ export const MagneticBoundedLab: FC<LabRuntimeProps> = ({
       ctx.textBaseline = 'middle';
       ctx.fillStyle = cEnergy;
       const tText = fitText(
-        `T = 2πm/(qB) = ${Tperiod.toExponential(2)} s`,
+        `T = 2πm/(qB) = ${formatSci(Tperiod, 2)} s`,
         Math.max(0, width - 32)
       );
       const tWidth = ctx.measureText(tText).width;

@@ -623,12 +623,12 @@ const DYNAMIC_CIRCUIT_ATOM: KnowledgeAtom = {
       }
     ],
     limitingCase: {
-      title: '理想电表极限：电压表内阻 R_V→∞、电流表内阻 R_A→0',
-      parameterLabel: '电表内阻理想化：R_V→∞，R_A→0',
+      title: '理想电表极限：电压表内阻 Rᵥ→∞、电流表内阻 Rₐ→0',
+      parameterLabel: '电表内阻理想化：Rᵥ→∞，Rₐ→0',
       fromEquation: 'I=\\frac{U}{R_1+R_2},\\qquad U_1=\\frac{R_1}{R_1+R_2}U',
       toEquation: 'R_V\\to\\infty,\\ R_A\\to 0\\ \\Rightarrow\\ \\text{电压表不分流、电流表不分压}',
       explanation:
-        '初中把电压表视为断路、电流表视为导线，正是电表理想极限；故障时电压表能读出电源电压 U，是因为 R_V 远大于 R2，几乎全部电压降在电压表上。若考虑电表内阻，需要把它们并入 R1/R2 重新计算分压。'
+        '初中把电压表视为断路、电流表视为导线，正是电表理想极限；故障时电压表能读出电源电压 U，是因为 Rᵥ 远大于 R2，几乎全部电压降在电压表上。若考虑电表内阻，需要把它们并入 R1/R2 重新计算分压。'
     },
     l3Frontier:
       '动态电路与故障诊断本质上是线性电阻网络：节点电压法/网孔法与基尔霍夫定律给出一组线性方程，SPICE 等仿真器用改进节点分析（MNA）求解大规模非线性器件网络。真实故障诊断还要处理接触电阻、灯丝电阻温度系数、短路电弧与漏电保护（RCD）的动作阈值；2024—2026 年的智能配电与新能源车电池管理系统（BMS）通过电压/电流采样与绝缘监测，在线识别断路、短路与微短路，把中学的「电表示数判故障」升级为实时状态估计与安全保护。',
@@ -1957,12 +1957,12 @@ const OHMS_POWER_ATOM: KnowledgeAtom = {
     l0WonderCaption:
       '灯丝一热就发光，导线却几乎不发热；同样是电流，为什么有的地方亮、有的地方只微微暖？电流通过电阻时把电能变成内能，功率 P=I²R 正是这场「能量交换」的快慢。',
     l0PlayPrompt:
-      '拖一拖电源电压 U、固定电阻 r₀ 与可变电阻 R，看 I、U_R 和 P 如何变化，并找到 P 最大时的 R=r₀ 极值点。',
+      '拖一拖电源电压 U、固定电阻 r₀ 与可变电阻 R，看 I、Uᵣ 和 P 如何变化，并找到 P 最大时的 R=r₀ 极值点。',
     l1StoryTitle: '从伽伐尼、伏打的电流，到欧姆定律与焦耳热',
     l1Narrative:
       '1791 年伽伐尼用蛙腿实验发现生物电现象，1800 年伏打发明电堆提供稳定电流，电学研究从此可以定量。1827 年欧姆发表《伽伐尼电路的数学研究》，给出 I=U/R 的定量规律；1841 年焦耳用实验测定电流通过导体产生的热量与 I²Rt 成正比，后来总结为焦耳定律。据此电功率 P=UI=I²R=U²/R 成为设计电器、分析电路与估算耗电的基础。今天手机充电、电热器和电动机的能耗管理，都是这条从电流到能量的链条在工程上的直接延续。',
     l2University:
-      '对纯电阻电路，欧姆定律 I=U/R 与电功率定义 P=UI 给出 P=I²R=U²/R，电能 W=UIt。串联电路电流相等、分压与电阻成正比；并联电路电压相等、分流与电阻成反比。当电源电压 U 与电源内阻（或等效固定电阻）r₀ 串联、外接可变电阻 R 时，I=U/(R+r₀)，R 两端电压 U_R=UR/(R+r₀)，R 消耗功率 P=I²R=U²R/(R+r₀)²。用均值不等式 (R−r₀)²≥0 可证：当 R=r₀ 时 P 取最大值 Pmax=U²/(4r₀)，此时 R 与 r₀ 各分得一半电压、电流为 U/(2r₀)；R<r₀ 时 P 随 R 增大而增大，R>r₀ 时随 R 增大而减小。这一结论在高中闭合电路欧姆定律中对应「外电阻等于内阻时输出功率最大」，初中拓展题常以定值电阻与滑动变阻器串联的形式出现。注意非纯电阻元件（电动机、电解槽）不能用 P=U²/R 或 Q=I²Rt 等同全部电功，电能还会转为机械能或化学能。',
+      '对纯电阻电路，欧姆定律 I=U/R 与电功率定义 P=UI 给出 P=I²R=U²/R，电能 W=UIt。串联电路电流相等、分压与电阻成正比；并联电路电压相等、分流与电阻成反比。当电源电压 U 与电源内阻（或等效固定电阻）r₀ 串联、外接可变电阻 R 时，I=U/(R+r₀)，R 两端电压 Uᵣ=UR/(R+r₀)，R 消耗功率 P=I²R=U²R/(R+r₀)²。用均值不等式 (R−r₀)²≥0 可证：当 R=r₀ 时 P 取最大值 Pmax=U²/(4r₀)，此时 R 与 r₀ 各分得一半电压、电流为 U/(2r₀)；R<r₀ 时 P 随 R 增大而增大，R>r₀ 时随 R 增大而减小。这一结论在高中闭合电路欧姆定律中对应「外电阻等于内阻时输出功率最大」，初中拓展题常以定值电阻与滑动变阻器串联的形式出现。注意非纯电阻元件（电动机、电解槽）不能用 P=U²/R 或 Q=I²Rt 等同全部电功，电能还会转为机械能或化学能。',
     l2Equations: [
       {
         label: '欧姆定律',
@@ -2011,7 +2011,7 @@ const OHMS_POWER_ATOM: KnowledgeAtom = {
       fromEquation: 'P=\\frac{U^2R}{(R+r_0)^2}',
       toEquation: 'R\\to 0:\\ P\\to 0;\\quad R\\to\\infty:\\ P\\to 0;\\quad P_{\\max}=\\frac{U^2}{4r_0}\\ (R=r_0)',
       explanation:
-        'R→0 时外电阻相当于短路，虽然电流最大但 R 上电压趋近 0、P=U_R²/R→0（功率全耗在 r₀ 上）；R→∞ 时电流趋近 0，P→0。两端之间在 R=r₀ 处取得最大值 U²/(4r₀)，此时电源输出功率最大，但电源效率仅 50%（对应闭合电路欧姆定律中的最大输出功率条件）。'
+        'R→0 时外电阻相当于短路，虽然电流最大但 R 上电压趋近 0、P=Uᵣ²/R→0（功率全耗在 r₀ 上）；R→∞ 时电流趋近 0，P→0。两端之间在 R=r₀ 处取得最大值 U²/(4r₀)，此时电源输出功率最大，但电源效率仅 50%（对应闭合电路欧姆定律中的最大输出功率条件）。'
     },
     l3Frontier:
       '欧姆定律的微观图景是电子在电场中漂移、与晶格碰撞产生焦耳热，宏观电阻由几何尺寸与电阻率决定 R=ρL/S；在纳米尺度，量子点接触、超导与二维材料会偏离欧姆定律，需要 Landauer–Büttiker 输运理论。电功率极值与最大功率传输定理是电子工程的基础：放大器阻抗匹配、无线充电线圈互感匹配、光伏最大功率点跟踪（MPPT）都在动态寻找最佳负载。2024—2026 年宽禁带半导体（GaN/SiC）快充与电池管理芯片，把能量转换效率、热管理与极值点搜索算法结合到毫秒级控制中。',
@@ -2038,7 +2038,7 @@ const OHMS_POWER_ATOM: KnowledgeAtom = {
     moduleName: '九年级全一册 · 欧姆定律与电功率',
     modelTypeTag: '中考压轴模型 · 电功率极值',
     plainSummary:
-      'U 与固定电阻 r₀ 串联可变电阻 R：电流 I=U/(R+r₀)，R 上电压 U_R=IR，功率 P=I²R=U²R/(R+r₀)²；当 R=r₀ 时 P 最大，Pmax=U²/(4r₀)——这就是滑动变阻器功率极值的核心结论。',
+      'U 与固定电阻 r₀ 串联可变电阻 R：电流 I=U/(R+r₀)，R 上电压 Uᵣ=IR，功率 P=I²R=U²R/(R+r₀)²；当 R=r₀ 时 P 最大，Pmax=U²/(4r₀)——这就是滑动变阻器功率极值的核心结论。',
     livingFormula: {
       id: 'lf-ohms-power',
       name: '欧姆定律与电功率极值活公式',
@@ -2053,7 +2053,7 @@ const OHMS_POWER_ATOM: KnowledgeAtom = {
           vectorType: 'scalar',
           role: 'energy',
           signConvention: '串联回路总电压，取正；题目中保持不变',
-          examPitfall: 'U 是总电压不是 R 两端电压；R 两端电压是 U_R=UR/(R+r₀)。',
+          examPitfall: 'U 是总电压不是 R 两端电压；R 两端电压是 Uᵣ=UR/(R+r₀)。',
           canvasTargetHint: '左侧电路电源符号与 U 读数、U 滑块'
         },
         {
@@ -2096,9 +2096,9 @@ const OHMS_POWER_ATOM: KnowledgeAtom = {
           unit: 'V',
           vectorType: 'scalar',
           role: 'energy',
-          signConvention: 'R 两端电压，U_R=IR=UR/(R+r₀)',
-          examPitfall: 'R 上电压随 R 增大而增大，但不会超过电源电压 U；P=U_R²/R 同样可算功率。',
-          canvasTargetHint: '底部 U_R 读数与分压关系'
+          signConvention: 'R 两端电压，Uᵣ=IR=UR/(R+r₀)',
+          examPitfall: 'R 上电压随 R 增大而增大，但不会超过电源电压 U；P=Uᵣ²/R 同样可算功率。',
+          canvasTargetHint: '底部 Uᵣ 读数与分压关系'
         },
         {
           key: 'P',
@@ -2107,7 +2107,7 @@ const OHMS_POWER_ATOM: KnowledgeAtom = {
           unit: 'W',
           vectorType: 'scalar',
           role: 'energy',
-          signConvention: 'P=I²R=UI_R，取正值',
+          signConvention: 'P=I²R=UIᵣ，取正值',
           examPitfall: 'P=UI 中的 U 必须是该电阻两端电压；求 R 的功率时 P=U²R/(R+r₀)²，不是 U²/R。',
           canvasTargetHint: 'P-R 曲线上的当前工作点与 P 读数'
         },
@@ -2139,14 +2139,14 @@ const OHMS_POWER_ATOM: KnowledgeAtom = {
           latex: `${symTex('UR', 'energy', 'U_R')} = ${symTex('I', 'field', 'I')}${symTex('R', 'neutral', 'R')} = \\frac{${symTex('U', 'energy', 'U')}${symTex('R', 'neutral', 'R')}}{${symTex('R', 'neutral', 'R')} + ${symTex('r0', 'neutral', 'r_0')}}`,
           condition: 'R 两端电压由欧姆定律局部应用求得',
           cueWords: ['求电压', 'R 两端电压', '分压'],
-          explanation: '串联分压：电阻越大分得电压越多，U_R=IR。'
+          explanation: '串联分压：电阻越大分得电压越多，Uᵣ=IR。'
         },
         {
           id: 'ohm-step-3',
           parentId: 'ohm-step-2',
           title: '写出 R 的电功率函数',
           latex: `${symTex('P', 'energy', 'P')} = ${symTex('I', 'field', 'I')}^{2}${symTex('R', 'neutral', 'R')} = \\frac{${symTex('U', 'energy', 'U')}^{2}${symTex('R', 'neutral', 'R')}}{(${symTex('R', 'neutral', 'R')} + ${symTex('r0', 'neutral', 'r_0')})^{2}}`,
-          condition: '纯电阻电路 P=I²R=U_R²/R',
+          condition: '纯电阻电路 P=I²R=Uᵣ²/R',
           cueWords: ['求电功率', 'R 的功率', '功率变化'],
           explanation: '把 I=U/(R+r₀) 代入 P=I²R，得到只含 R 的单变量函数。'
         },
@@ -2166,24 +2166,24 @@ const OHMS_POWER_ATOM: KnowledgeAtom = {
           effects: { U: 'up', I: 'up', UR: 'up', P: 'up', Pmax: 'up' },
           summary: (direction) =>
             direction === 'up'
-              ? 'U 增大：电流 I=U/(R+r₀) 增大，U_R=IR 与 P=I²R 分别按一次方、二次方增大，最大功率 Pmax=U²/(4r₀) 按二次方增大。'
-              : 'U 减小：I、U_R 减小，P 与 Pmax 按二次方减小；极值条件 R=r₀ 不变。'
+              ? 'U 增大：电流 I=U/(R+r₀) 增大，Uᵣ=IR 与 P=I²R 分别按一次方、二次方增大，最大功率 Pmax=U²/(4r₀) 按二次方增大。'
+              : 'U 减小：I、Uᵣ 减小，P 与 Pmax 按二次方减小；极值条件 R=r₀ 不变。'
         },
         {
           paramKey: 'r0',
           effects: { r0: 'up', I: 'down', UR: 'down', P: 'down', Pmax: 'down' },
           summary: (direction) =>
             direction === 'up'
-              ? 'r₀ 增大：固定电阻分压更多，I、U_R 与固定 R 上的功率 P 都减小，最大功率 Pmax=U²/(4r₀) 也减小；最佳匹配阻值 R=r₀ 增大。'
-              : 'r₀ 减小：I、U_R 增大，R 上功率 P 增大，Pmax=U²/(4r₀) 增大；最佳匹配阻值 R=r₀ 减小。'
+              ? 'r₀ 增大：固定电阻分压更多，I、Uᵣ 与固定 R 上的功率 P 都减小，最大功率 Pmax=U²/(4r₀) 也减小；最佳匹配阻值 R=r₀ 增大。'
+              : 'r₀ 减小：I、Uᵣ 增大，R 上功率 P 增大，Pmax=U²/(4r₀) 增大；最佳匹配阻值 R=r₀ 减小。'
         },
         {
           paramKey: 'R',
           effects: { R: 'up', I: 'down', UR: 'up', Pmax: 'invariant' },
           summary: (direction) =>
             direction === 'up'
-              ? 'R 增大：电流 I 减小、R 两端电压 U_R 增大；R 的功率 P 先增后减——R<r₀ 时随 R 增大而增大，R=r₀ 时达最大 Pmax，R>r₀ 时随 R 增大而减小。'
-              : 'R 减小：电流 I 增大、U_R 减小；R 的功率 P 在 R>r₀ 段随 R 减小而增大，过 R=r₀ 后进入 R<r₀ 段随 R 减小而减小。'
+              ? 'R 增大：电流 I 减小、R 两端电压 Uᵣ 增大；R 的功率 P 先增后减——R<r₀ 时随 R 增大而增大，R=r₀ 时达最大 Pmax，R>r₀ 时随 R 增大而减小。'
+              : 'R 减小：电流 I 增大、Uᵣ 减小；R 的功率 P 在 R>r₀ 段随 R 减小而增大，过 R=r₀ 后进入 R<r₀ 段随 R 减小而减小。'
         }
       ]
     },
@@ -2191,7 +2191,7 @@ const OHMS_POWER_ATOM: KnowledgeAtom = {
       {
         step: '01',
         title: '认电路：定值电阻与可变电阻串联',
-        detail: '把电源与固定电阻 r₀ 看成串联整体，总电压 U；可变电阻 R 与 r₀ 串联，电流处处相等 I=U/(R+r₀)，R 两端电压 U_R=IR。'
+        detail: '把电源与固定电阻 r₀ 看成串联整体，总电压 U；可变电阻 R 与 r₀ 串联，电流处处相等 I=U/(R+r₀)，R 两端电压 Uᵣ=IR。'
       },
       {
         step: '02',
@@ -2201,7 +2201,7 @@ const OHMS_POWER_ATOM: KnowledgeAtom = {
       {
         step: '03',
         title: '用 R=r₀ 求极值',
-        detail: '当 R 可取到 r₀ 时，Pmax=U²/(4r₀)，此时 U_R=U/2、I=U/(2r₀)；若题目限制 R 的变化范围不含 r₀，最大值在离 r₀ 最近的端点取得。'
+        detail: '当 R 可取到 r₀ 时，Pmax=U²/(4r₀)，此时 Uᵣ=U/2、I=U/(2r₀)；若题目限制 R 的变化范围不含 r₀，最大值在离 r₀ 最近的端点取得。'
       }
     ],
     pitfalls: [
@@ -2215,7 +2215,7 @@ const OHMS_POWER_ATOM: KnowledgeAtom = {
         id: 'pf-ohm-2',
         symbolKey: 'U',
         title: '把电源电压 U 当成 R 两端电压',
-        detail: 'R 两端电压 U_R=UR/(R+r₀)，串联时 U_R<U；求 R 的功率要用 I²R 或 U_R²/R，不能直接代 U²/R。'
+        detail: 'R 两端电压 Uᵣ=UR/(R+r₀)，串联时 Uᵣ<U；求 R 的功率要用 I²R 或 Uᵣ²/R，不能直接代 U²/R。'
       },
       {
         id: 'pf-ohm-3',

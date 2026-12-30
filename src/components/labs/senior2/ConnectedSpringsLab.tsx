@@ -461,7 +461,7 @@ export const ConnectedSpringsLab: FC<LabRuntimeProps> = ({
         arrow(xF, block1Top + 2, xF, block1Top - fspLen, cForce, springHi ? 3.2 : 2, 7);
         ctx.restore();
         drawLabel(
-          Fsp > 0 ? 'F_sp' : 'F_sp=0',
+          Fsp > 0 ? 'F弹' : 'F弹=0',
           xF + 8,
           block1Top - fspLen * 0.55 - 4,
           cForce,
@@ -472,7 +472,7 @@ export const ConnectedSpringsLab: FC<LabRuntimeProps> = ({
         );
       } else {
         drawLabel(
-          'F_sp=0',
+          'F弹=0',
           xF + 8,
           block1Top - 16 * sc,
           cForce,
@@ -627,14 +627,14 @@ export const ConnectedSpringsLab: FC<LabRuntimeProps> = ({
         color: string;
       }
       const rows: Row[] = [
-        { sym: 'Fsp', text: `F_sp = ${Fsp.toFixed(1)} N`, color: cForce },
+        { sym: 'Fsp', text: `F弹 = ${Fsp.toFixed(1)} N`, color: cForce },
         { sym: 'T', text: `T = ${T.toFixed(1)} N`, color: cForce },
         { sym: 'a1', text: `a₁ = ${a1Text} m/s²`, color: cAcc },
         { text: `a₂ = ${a2Text} m/s²`, color: cAcc },
         { sym: 'G1', text: `G₁ = ${G1.toFixed(1)} N`, color: cForce },
         { sym: 'G2', text: `G₂ = ${G2.toFixed(1)} N`, color: cForce },
         { text: `x₀ = ${extPre.toFixed(3)} m`, color: cNeutral },
-        { text: `E_p = ${EpPre.toFixed(1)} J`, color: cEnergy }
+        { text: `Eₚ = ${EpPre.toFixed(1)} J`, color: cEnergy }
       ];
 
       const rowsTop = dividerY + rowH * 0.9;
@@ -664,7 +664,7 @@ export const ConnectedSpringsLab: FC<LabRuntimeProps> = ({
           ? '弹簧弹力不突变，绳拉力骤零'
           : cut === 2
           ? '弹簧与绳的弹力同时消失'
-          : 'F_sp 与 T 共同平衡两物块';
+          : 'F弹 与 T 共同平衡两物块';
       if (noteY - noteSize / 2 >= rowsTop + shown.length * rowH - rowH * 0.6 && noteY + noteSize / 2 <= contentBottom) {
         drawLabel(note, panelX, noteY, cNeutral, false, 'left', noteSize, false);
       }

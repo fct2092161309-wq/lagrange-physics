@@ -3,6 +3,7 @@ import type { FC } from 'react';
 import type { LabRuntimeProps } from '../../../types/lagrange';
 import { semanticColor } from '../../../lib/semantic';
 import { CANVAS_FONT_MONO, CANVAS_FONT_SANS } from '../../../lib/theme';
+import { formatSci } from '../../../lib/formatMath';
 
 interface HitTarget {
   sym: string;
@@ -21,7 +22,7 @@ function asNumber(value: unknown, fallback: number): number {
 }
 
 function fmtNum(v: number, digits: number): string {
-  if (v !== 0 && (Math.abs(v) >= 1e5 || Math.abs(v) < 1e-3)) return v.toExponential(2);
+  if (v !== 0 && (Math.abs(v) >= 1e5 || Math.abs(v) < 1e-3)) return formatSci(v, 2);
   return v.toFixed(digits);
 }
 

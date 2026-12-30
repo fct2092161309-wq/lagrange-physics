@@ -588,7 +588,7 @@ export const WaveVibrationDualLab: FC<LabRuntimeProps> = ({
 
       // 瞬时位移读数
       drawLabel(
-        `y_P=${yPNow.toFixed(2)} cm`,
+        `yₚ=${yPNow.toFixed(2)} cm`,
         rightX1 - (compact ? 2 : 4),
         plotTop + (compact ? 9 : 11),
         cEnergy,

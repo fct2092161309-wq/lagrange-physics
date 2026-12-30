@@ -34,7 +34,7 @@ const CHASE_ENCOUNTER_ATOM: KnowledgeAtom = {
   params: [
     {
       key: 'vA',
-      label: '后车 A 初速度 v_A',
+      label: '后车 A 初速度 vᴀ',
       symbolKey: 'vA',
       role: 'kinematics',
       min: 4,
@@ -46,7 +46,7 @@ const CHASE_ENCOUNTER_ATOM: KnowledgeAtom = {
     },
     {
       key: 'vB',
-      label: '前车 B 速度 v_B',
+      label: '前车 B 速度 vʙ',
       symbolKey: 'vB',
       role: 'kinematics',
       min: 2,
@@ -70,7 +70,7 @@ const CHASE_ENCOUNTER_ATOM: KnowledgeAtom = {
     },
     {
       key: 'x0',
-      label: '初始间距 x_0',
+      label: '初始间距 x₀',
       symbolKey: 'x0',
       role: 'neutral',
       min: 2,
@@ -90,14 +90,14 @@ const CHASE_ENCOUNTER_ATOM: KnowledgeAtom = {
       '直接拖动画布上的 x₀ 标尺，看下方 v-t 图像里两条速度线之间的阴影面积怎样决定最小间距与防撞临界。',
     l1StoryTitle: '伽利略的 v-t 图像与「共速」这一刻',
     l1Narrative:
-      '伽利略在 1638 年用斜面实验确立了匀变速直线运动的规律，而「用图像说话」后来成为高中运动学最锋利的工具。追及问题真正的主角不是位置，而是相对速度：后车以 v_A 追前车 v_B，同时以 a 匀减速，当 v_A−at=v_B 时相对速度为零，两车距离达到极值——若此前没有相撞，这就是最小间距。v-t 图中两条速度线所夹的面积就是后车相对前车「多走」的距离，它与初始间距 x₀ 的比较，直接给出安全、恰好临界或相撞三种结局。现实中的自动紧急制动（AEB）、列车区间闭塞与高速公路车距模型，都用同一个共速判据来保证安全。',
+      '伽利略在 1638 年用斜面实验确立了匀变速直线运动的规律，而「用图像说话」后来成为高中运动学最锋利的工具。追及问题真正的主角不是位置，而是相对速度：后车以 vᴀ 追前车 vʙ，同时以 a 匀减速，当 vᴀ−at=vʙ 时相对速度为零，两车距离达到极值——若此前没有相撞，这就是最小间距。v-t 图中两条速度线所夹的面积就是后车相对前车「多走」的距离，它与初始间距 x₀ 的比较，直接给出安全、恰好临界或相撞三种结局。现实中的自动紧急制动（AEB）、列车区间闭塞与高速公路车距模型，都用同一个共速判据来保证安全。',
     l2University:
-      '设后车 A 位于 x_A=0、初速度 v_A，以大小 a 匀减速；前车 B 位于 x_B=x₀、以 v_B 匀速，且 v_A>v_B（否则 A 追不上 B，间距单调增大）。相对位移 r(t)=x_B(t)−x_A(t)=x₀+(v_B−v_A)t+½at²，相对速度 v_rel(t)=v_A−v_B−at。令 v_rel=0 得共速时刻 t_共=(v_A−v_B)/a，此时相对位移最小：Δx_min=x₀−(v_A−v_B)²/(2a)。当且仅当 x₀≥x_临=(v_A−v_B)²/(2a) 时两车不发生碰撞；若 x₀=x_临 则恰好在共速瞬间接触（临界防撞条件）；若 x₀<x_临，则在共速之前相撞，碰撞时刻由 ½at²−(v_A−v_B)t+x₀=0 的较小根给出：t_撞=[(v_A−v_B)−√((v_A−v_B)²−2ax₀)]/a。注意若 A 先停下仍未共速的情形（v_A>v_B 时共速必然先于停止），以及 v_A≤v_B 时不存在逼近过程。v-t 图中两曲线所夹面积恰为 (v_A−v_B)²/(2a)，即逼近位移，这是图像法解追及题的几何本质；反应时间内的位移通常在建模时并入 x₀ 或 v_A 的初态处理。',
+      '设后车 A 位于 xᴀ=0、初速度 vᴀ，以大小 a 匀减速；前车 B 位于 xʙ=x₀、以 vʙ 匀速，且 vᴀ>vʙ（否则 A 追不上 B，间距单调增大）。相对位移 r(t)=xʙ(t)−xᴀ(t)=x₀+(vʙ−vᴀ)t+½at²，相对速度 v相对(t)=vᴀ−vʙ−at。令 v相对=0 得共速时刻 t共=(vᴀ−vʙ)/a，此时相对位移最小：Δx最小=x₀−(vᴀ−vʙ)²/(2a)。当且仅当 x₀≥x临=(vᴀ−vʙ)²/(2a) 时两车不发生碰撞；若 x₀=x临 则恰好在共速瞬间接触（临界防撞条件）；若 x₀<x临，则在共速之前相撞，碰撞时刻由 ½at²−(vᴀ−vʙ)t+x₀=0 的较小根给出：t撞=[(vᴀ−vʙ)−√((vᴀ−vʙ)²−2ax₀)]/a。注意若 A 先停下仍未共速的情形（vᴀ>vʙ 时共速必然先于停止），以及 vᴀ≤vʙ 时不存在逼近过程。v-t 图中两曲线所夹面积恰为 (vᴀ−vʙ)²/(2a)，即逼近位移，这是图像法解追及题的几何本质；反应时间内的位移通常在建模时并入 x₀ 或 vᴀ 的初态处理。',
     l2Equations: [
       {
         label: '相对速度与相对位移',
         latex: 'r(t)=x_0+(v_B-v_A)t+\\tfrac{1}{2}at^{2},\\qquad v_{\\text{rel}}(t)=v_A-v_B-at',
-        note: '以 B 为参考系，A 相对 B 做初速 v_A−v_B、加速度 −a 的匀变速运动。'
+        note: '以 B 为参考系，A 相对 B 做初速 vᴀ−vʙ、加速度 −a 的匀变速运动。'
       },
       {
         label: '共速条件与最小间距',
@@ -125,26 +125,26 @@ const CHASE_ENCOUNTER_ATOM: KnowledgeAtom = {
       {
         id: 'sn-chase-newton',
         title: '为什么共速时刻最关键',
-        body: '在共速之前 v_A>v_B，间距不断缩小；共速之后由于 A 继续减速，v_A<v_B，间距反而增大。因此共速瞬间是间距的极小值点，这正是导数 v_rel=0 的物理含义。',
+        body: '在共速之前 vᴀ>vʙ，间距不断缩小；共速之后由于 A 继续减速，vᴀ<vʙ，间距反而增大。因此共速瞬间是间距的极小值点，这正是导数 v相对=0 的物理含义。',
         figureId: 'newton'
       },
       {
         id: 'sn-chase-lagrange',
         title: '相对坐标与约化描述',
-        body: '把参考系搬到 B 车上，问题化成单个物体在相对坐标 r 中的匀减速运动，初始 r=x₀、相对初速 v_A−v_B、相对加速度 −a——拉格朗日式的坐标选择让临界条件一步可得。',
+        body: '把参考系搬到 B 车上，问题化成单个物体在相对坐标 r 中的匀减速运动，初始 r=x₀、相对初速 vᴀ−vʙ、相对加速度 −a——拉格朗日式的坐标选择让临界条件一步可得。',
         figureId: 'lagrange'
       }
     ],
     limitingCase: {
-      title: '相对初速趋零极限：v_A→v_B，临界间距退化为零',
-      parameterLabel: '相对初速度 v_A−v_B→0',
+      title: '相对初速趋零极限：vᴀ→vʙ，临界间距退化为零',
+      parameterLabel: '相对初速度 vᴀ−vʙ→0',
       fromEquation: 'x_{\\text{临}}=\\frac{(v_A-v_B)^2}{2a},\\qquad \\Delta x_{\\min}=x_0-\\frac{(v_A-v_B)^2}{2a}',
       toEquation: 'x_{\\text{临}}\\to 0,\\qquad \\Delta x_{\\min}\\to x_0',
       explanation:
-        '当两车初速度相同（v_A→v_B⁺）时，相对速度趋于零，后车几乎不再逼近前车，防撞临界间距趋于 0，任意正间距都安全；反之若刹车加速度 a→0⁺，x_临→∞，任何有限间距都无法避免相撞，这正是「不刹车一定追尾」的数学表达。'
+        '当两车初速度相同（vᴀ→vʙ⁺）时，相对速度趋于零，后车几乎不再逼近前车，防撞临界间距趋于 0，任意正间距都安全；反之若刹车加速度 a→0⁺，x临→∞，任何有限间距都无法避免相撞，这正是「不刹车一定追尾」的数学表达。'
     },
     l3Frontier:
-      '追及与相遇模型在现代交通与自动驾驶中演化为「安全距离与跟驰动力学」：毫米波雷达与摄像头估计相对距离、相对速度，AEB 系统在碰撞时间 TTC=x/Δv 低于阈值时触发制动，其最坏情况边界正是 x_临=(v_A−v_B)²/(2a) 的变体（还要计入反应延迟与制动建立时间）。在控制理论中，这类问题被表述为控制障碍函数（CBF）约束下的安全集前向不变性：只要初始状态位于安全集内且制动能力足够，就能保证间距始终非负。2024—2026 年智能网联汽车（V2X）协同自适应巡航（CACC）进一步把前车加速度通过车车通信提前告知后车，使排队车辆的制动波传播更平稳，大幅压缩安全车距而不降低通行效率。',
+      '追及与相遇模型在现代交通与自动驾驶中演化为「安全距离与跟驰动力学」：毫米波雷达与摄像头估计相对距离、相对速度，AEB 系统在碰撞时间 TTC=x/Δv 低于阈值时触发制动，其最坏情况边界正是 x临=(vᴀ−vʙ)²/(2a) 的变体（还要计入反应延迟与制动建立时间）。在控制理论中，这类问题被表述为控制障碍函数（CBF）约束下的安全集前向不变性：只要初始状态位于安全集内且制动能力足够，就能保证间距始终非负。2024—2026 年智能网联汽车（V2X）协同自适应巡航（CACC）进一步把前车加速度通过车车通信提前告知后车，使排队车辆的制动波传播更平稳，大幅压缩安全车距而不降低通行效率。',
     l3References: [
       {
         citation: 'Galileo Galilei, Discourses and Mathematical Demonstrations Relating to Two New Sciences',
@@ -168,7 +168,7 @@ const CHASE_ENCOUNTER_ATOM: KnowledgeAtom = {
     moduleName: '必修第一册 · 匀变速直线运动与牛顿运动定律',
     modelTypeTag: '追及相遇 · 共速临界模型',
     plainSummary:
-      '后车 A 以 v_A 匀减速 a 追前方匀速 v_B 的 B 车：先令相对速度 v_A−at=v_B 求共速时刻 t_共；共速时距离最近，临界防撞间距 x_临=(v_A−v_B)²/(2a)；比较 x₀ 与 x_临即可判断安全、恰好临界或相撞。',
+      '后车 A 以 vᴀ 匀减速 a 追前方匀速 vʙ 的 B 车：先令相对速度 vᴀ−at=vʙ 求共速时刻 t共；共速时距离最近，临界防撞间距 x临=(vᴀ−vʙ)²/(2a)；比较 x₀ 与 x临即可判断安全、恰好临界或相撞。',
     livingFormula: {
       id: 'lf-chase-encounter',
       name: '追及相遇与防撞临界活公式',
@@ -180,7 +180,7 @@ const CHASE_ENCOUNTER_ATOM: KnowledgeAtom = {
         `\\text{安全：}${symTex('x0', 'neutral', 'x_0')} &\\ge ${symTex('xCrit', 'neutral', 'x_{\\text{临}}')},\\qquad \\text{相撞：}${symTex('x0', 'neutral', 'x_0')} < ${symTex('xCrit', 'neutral', 'x_{\\text{临}}')}`,
         '\\end{aligned}'
       ].join('\n'),
-      conditionBadge: '同一直线同向行驶 · B 车匀速 · A 车以 a 匀减速刹车 · v_A>v_B 时才有逼近过程',
+      conditionBadge: '同一直线同向行驶 · B 车匀速 · A 车以 a 匀减速刹车 · vᴀ>vʙ 时才有逼近过程',
       symbols: [
         {
           key: 'vA',
@@ -190,7 +190,7 @@ const CHASE_ENCOUNTER_ATOM: KnowledgeAtom = {
           vectorType: 'vector',
           role: 'kinematics',
           signConvention: '沿运动方向为正',
-          examPitfall: 'v_A 是刹车瞬间的初速度；若题目给了反应时间，反应时间内的匀速位移要先算出并入初始间距。',
+          examPitfall: 'vᴀ 是刹车瞬间的初速度；若题目给了反应时间，反应时间内的匀速位移要先算出并入初始间距。',
           canvasTargetHint: '后车 A 车体、速度箭头与顶部 vA 读数'
         },
         {
@@ -201,7 +201,7 @@ const CHASE_ENCOUNTER_ATOM: KnowledgeAtom = {
           vectorType: 'vector',
           role: 'kinematics',
           signConvention: '沿运动方向为正，全程恒定',
-          examPitfall: 'B 车匀速，不是匀加速；当 v_B≥v_A 时后车永远追不上，不存在最小间距取在共速点的情形。',
+          examPitfall: 'B 车匀速，不是匀加速；当 vʙ≥vᴀ 时后车永远追不上，不存在最小间距取在共速点的情形。',
           canvasTargetHint: '前车 B 车体、vB 水平虚线与顶部 vB 读数'
         },
         {
@@ -234,8 +234,8 @@ const CHASE_ENCOUNTER_ATOM: KnowledgeAtom = {
           vectorType: 'scalar',
           role: 'neutral',
           signConvention: '两车间距最小正值；相撞时取 0',
-          examPitfall: '直接套 Δx_min=x₀−(v_A−v_B)²/(2a) 可能得到负值，说明已经提前相撞，此时答案应为 0 并改求碰撞时刻。',
-          canvasTargetHint: '顶部 Δx_min 读数与 v-t 图中两曲线间阴影面积'
+          examPitfall: '直接套 Δx最小=x₀−(vᴀ−vʙ)²/(2a) 可能得到负值，说明已经提前相撞，此时答案应为 0 并改求碰撞时刻。',
+          canvasTargetHint: '顶部 Δx最小 读数与 v-t 图中两曲线间阴影面积'
         },
         {
           key: 'tEqual',
@@ -244,8 +244,8 @@ const CHASE_ENCOUNTER_ATOM: KnowledgeAtom = {
           unit: 's',
           vectorType: 'scalar',
           role: 'kinematics',
-          signConvention: '从 A 开始刹车计时，需 t_共≥0',
-          examPitfall: '只有 v_A>v_B 时共速时刻才为正；共速后 A 继续减速，两车间距重新增大。',
+          signConvention: '从 A 开始刹车计时，需 t共≥0',
+          examPitfall: '只有 vᴀ>vʙ 时共速时刻才为正；共速后 A 继续减速，两车间距重新增大。',
           canvasTargetHint: 'v-t 图像上 vA 与 vB 交点及时间游标'
         },
         {
@@ -256,7 +256,7 @@ const CHASE_ENCOUNTER_ATOM: KnowledgeAtom = {
           vectorType: 'scalar',
           role: 'neutral',
           signConvention: '恰好不相撞时的最小初始间距',
-          examPitfall: 'x临 只与 v_A、v_B、a 有关，与两车质量、重力加速度无关，不要多代 m 或 g。',
+          examPitfall: 'x临 只与 vᴀ、vʙ、a 有关，与两车质量、重力加速度无关，不要多代 m 或 g。',
           canvasTargetHint: '顶部 x临 读数、标尺临界提示与安全 / 碰撞状态'
         }
       ],
@@ -265,7 +265,7 @@ const CHASE_ENCOUNTER_ATOM: KnowledgeAtom = {
           id: 'chase-step-1',
           title: '写相对速度与相对位移',
           latex: `${symTex('vA', 'kinematics', 'v_A')} - ${symTex('a', 'acceleration', 'a')}t - ${symTex('vB', 'kinematics', 'v_B')} = v_{\\text{rel}}(t)`,
-          condition: '以 B 车为参考系，A 车做初速 v_A−v_B、加速度 −a 的匀变速运动',
+          condition: '以 B 车为参考系，A 车做初速 vᴀ−vʙ、加速度 −a 的匀变速运动',
           cueWords: ['追及', '刹车', '相对速度'],
           explanation: '把 B 车当作静止参考系，两车问题降为单个物体的匀减速直线运动，间距变化即为相对位移。'
         },
@@ -274,7 +274,7 @@ const CHASE_ENCOUNTER_ATOM: KnowledgeAtom = {
           parentId: 'chase-step-1',
           title: '令相对速度为零求共速时刻',
           latex: `${symTex('tEqual', 'kinematics', 't_{\\text{共}}')} = \\frac{${symTex('vA', 'kinematics', 'v_A')} - ${symTex('vB', 'kinematics', 'v_B')}}{${symTex('a', 'acceleration', 'a')}}`,
-          condition: 'v_A>v_B，A 车持续以 a 匀减速直至共速',
+          condition: 'vᴀ>vʙ，A 车持续以 a 匀减速直至共速',
           cueWords: ['共速', '距离最近', '最小时刻'],
           explanation: '共速前 A 比 B 快、间距缩小；共速后 A 比 B 慢、间距增大，因此共速时刻对应间距极小值。'
         },
@@ -283,9 +283,9 @@ const CHASE_ENCOUNTER_ATOM: KnowledgeAtom = {
           parentId: 'chase-step-2',
           title: '用 v-t 面积求逼近位移',
           latex: `\\Delta x_{\\text{逼近}} = \\frac{(${symTex('vA', 'kinematics', 'v_A')} - ${symTex('vB', 'kinematics', 'v_B')})^2}{2${symTex('a', 'acceleration', 'a')}} = ${symTex('xCrit', 'neutral', 'x_{\\text{临}}')}`,
-          condition: 'v-t 图中 v_A 曲线与 v_B 水平线在 0~t_共 间围成的三角形面积',
+          condition: 'v-t 图中 vᴀ 曲线与 vʙ 水平线在 0~t共 间围成的三角形面积',
           cueWords: ['临界间距', '面积', '最大逼近'],
-          explanation: '三角形底为 t_共、高为 v_A−v_B，面积恰好等于相对逼近位移，也就是防撞所需的最小初始间距。'
+          explanation: '三角形底为 t共、高为 vᴀ−vʙ，面积恰好等于相对逼近位移，也就是防撞所需的最小初始间距。'
         },
         {
           id: 'chase-step-4',
@@ -301,7 +301,7 @@ const CHASE_ENCOUNTER_ATOM: KnowledgeAtom = {
           parentId: 'chase-step-4',
           title: '相撞时求碰撞时刻',
           latex: `\\tfrac{1}{2}${symTex('a', 'acceleration', 'a')}t^{2} - (${symTex('vA', 'kinematics', 'v_A')} - ${symTex('vB', 'kinematics', 'v_B')})t + ${symTex('x0', 'neutral', 'x_0')} = 0`,
-          condition: 'x₀<x临，取方程较小正根 t_撞<t_共',
+          condition: 'x₀<x临，取方程较小正根 t撞<t共',
           cueWords: ['碰撞时间', '相撞', '求 t'],
           explanation: '令相对位移 r(t)=0 得二次方程，小根是第一次追上的时刻，另一根在共速后无物理意义。'
         }
@@ -374,17 +374,17 @@ const CHASE_ENCOUNTER_ATOM: KnowledgeAtom = {
       {
         step: '01',
         title: '定对象与判能否追上',
-        detail: '明确后车 A（匀减速 a）与前车 B（匀速 v_B）；先比较 v_A 与 v_B：若 v_A≤v_B 则追不上，最小间距就是 x₀；若 v_A>v_B 才存在共速极值点。'
+        detail: '明确后车 A（匀减速 a）与前车 B（匀速 vʙ）；先比较 vᴀ 与 vʙ：若 vᴀ≤vʙ 则追不上，最小间距就是 x₀；若 vᴀ>vʙ 才存在共速极值点。'
       },
       {
         step: '02',
         title: '抓共速求 t共 与临界间距',
-        detail: '令 v_A−at=v_B 得 t_共=(v_A−v_B)/a；用 v-t 面积或相对运动公式得最大逼近位移 x_临=(v_A−v_B)²/(2a)。'
+        detail: '令 vᴀ−at=vʙ 得 t共=(vᴀ−vʙ)/a；用 v-t 面积或相对运动公式得最大逼近位移 x临=(vᴀ−vʙ)²/(2a)。'
       },
       {
         step: '03',
         title: '比较 x₀ 定结局',
-        detail: 'x₀>x_临 安全，Δx_min=x₀−x_临；x₀=x_临 恰好临界接触；x₀<x_临 则在共速前相撞，解 ½at²−(v_A−v_B)t+x₀=0 的小根求 t_撞。'
+        detail: 'x₀>x临 安全，Δx最小=x₀−x临；x₀=x临 恰好临界接触；x₀<x临 则在共速前相撞，解 ½at²−(vᴀ−vʙ)t+x₀=0 的小根求 t撞。'
       }
     ],
     pitfalls: [
@@ -392,25 +392,25 @@ const CHASE_ENCOUNTER_ATOM: KnowledgeAtom = {
         id: 'pf-chase-1',
         symbolKey: 'xCrit',
         title: '把共速时刻当成相撞时刻',
-        detail: '只有恰好临界（x₀=x_临）时共速点才是接触点；x₀<x_临 时相撞发生在共速之前，必须解二次方程求 t_撞<t_共。'
+        detail: '只有恰好临界（x₀=x临）时共速点才是接触点；x₀<x临 时相撞发生在共速之前，必须解二次方程求 t撞<t共。'
       },
       {
         id: 'pf-chase-2',
         symbolKey: 'dx',
         title: '最小间距算出负值仍直接作答',
-        detail: 'Δx_min=x₀−x_临 为负表示已经相撞，物理上的最小间距应取 0，并应转而求碰撞时刻与碰撞位置。'
+        detail: 'Δx最小=x₀−x临 为负表示已经相撞，物理上的最小间距应取 0，并应转而求碰撞时刻与碰撞位置。'
       },
       {
         id: 'pf-chase-3',
         symbolKey: 'vB',
-        title: '忽略 v_A≤v_B 的追不上情形',
+        title: '忽略 vᴀ≤vʙ 的追不上情形',
         detail: '若前车速度不小于后车，共速时刻为负或无意义，间距单调增大，最小间距在 t=0 取得，不能机械套用共速公式。'
       },
       {
         id: 'pf-chase-4',
         symbolKey: 'a',
         title: '相对加速度符号写反',
-        detail: 'A 减速时相对位移 r(t)=x₀+(v_B−v_A)t+½at²，二次项为正；若写成 −½at²，共速点会变成极大值，结论完全相反。'
+        detail: 'A 减速时相对位移 r(t)=x₀+(vʙ−vᴀ)t+½at²，二次项为正；若写成 −½at²，共速点会变成极大值，结论完全相反。'
       }
     ],
     variants: [
@@ -419,16 +419,16 @@ const CHASE_ENCOUNTER_ATOM: KnowledgeAtom = {
         title: '变式 1：刹车追及的最小间距与防撞判断',
         sourceTag: '高考高频压轴',
         prompt:
-          '后车 A 以 v_A=15 m/s 行驶，前方 x₀=10 m 处前车 B 以 v_B=10 m/s 同向匀速行驶。A 车司机立即以 a=2.5 m/s² 匀减速刹车。求两车共速时刻、共速时最小间距，并判断是否相撞。',
+          '后车 A 以 vᴀ=15 m/s 行驶，前方 x₀=10 m 处前车 B 以 vʙ=10 m/s 同向匀速行驶。A 车司机立即以 a=2.5 m/s² 匀减速刹车。求两车共速时刻、共速时最小间距，并判断是否相撞。',
         options: [
-          't共=2 s，Δx_min=5 m，不相撞',
-          't共=2 s，Δx_min=−2.5 m，相撞',
-          't共=1 s，Δx_min=5 m，不相撞',
-          't共=2 s，Δx_min=5 m，但共速后会相撞'
+          't共=2 s，Δx最小=5 m，不相撞',
+          't共=2 s，Δx最小=−2.5 m，相撞',
+          't共=1 s，Δx最小=5 m，不相撞',
+          't共=2 s，Δx最小=5 m，但共速后会相撞'
         ],
         correctIndex: 0,
         solution:
-          '相对初速 v_A−v_B=5 m/s，共速时刻 t_共=(15−10)/2.5=2 s；最大逼近位移 x_临=(5²)/(2×2.5)=5 m；因 x₀=10 m>5 m，不相撞，最小间距 Δx_min=10−5=5 m。共速后 A 继续减速，v_A<v_B，间距重新增大。',
+          '相对初速 vᴀ−vʙ=5 m/s，共速时刻 t共=(15−10)/2.5=2 s；最大逼近位移 x临=(5²)/(2×2.5)=5 m；因 x₀=10 m>5 m，不相撞，最小间距 Δx最小=10−5=5 m。共速后 A 继续减速，vᴀ<vʙ，间距重新增大。',
         canvasPreset: { vA: 15, vB: 10, aA: 2.5, x0: 10 },
         presetLabel: 'vA=15 m/s, vB=10 m/s, a=2.5 m/s², x0=10 m'
       },
@@ -437,7 +437,7 @@ const CHASE_ENCOUNTER_ATOM: KnowledgeAtom = {
         title: '变式 2：恰好不相撞的临界间距',
         sourceTag: '临界防撞压轴',
         prompt:
-          '后车 A 以 v_A=16 m/s 追前方匀速行驶的 B 车，B 车速度 v_B=10 m/s。A 车以 a=3 m/s² 匀减速，若要两车恰好不相撞，初始间距 x₀ 应为多大？此时共速时间是多少？',
+          '后车 A 以 vᴀ=16 m/s 追前方匀速行驶的 B 车，B 车速度 vʙ=10 m/s。A 车以 a=3 m/s² 匀减速，若要两车恰好不相撞，初始间距 x₀ 应为多大？此时共速时间是多少？',
         options: [
           'x₀=6 m，t共=2 s',
           'x₀=12 m，t共=2 s',
@@ -446,7 +446,7 @@ const CHASE_ENCOUNTER_ATOM: KnowledgeAtom = {
         ],
         correctIndex: 0,
         solution:
-          '临界条件 x_临=(v_A−v_B)²/(2a)=(16−10)²/(2×3)=36/6=6 m；共速时刻 t_共=(16−10)/3=2 s。此时两车恰在共速瞬间接触，Δx_min=0，之后 B 车速度大于 A 车，间距重新拉开。',
+          '临界条件 x临=(vᴀ−vʙ)²/(2a)=(16−10)²/(2×3)=36/6=6 m；共速时刻 t共=(16−10)/3=2 s。此时两车恰在共速瞬间接触，Δx最小=0，之后 B 车速度大于 A 车，间距重新拉开。',
         canvasPreset: { vA: 16, vB: 10, aA: 3, x0: 6 },
         presetLabel: 'vA=16 m/s, vB=10 m/s, a=3 m/s², x0=6 m'
       }
@@ -567,7 +567,7 @@ const VEHICLE_STARTUP_ATOM: KnowledgeAtom = {
     l1Narrative:
       '1829 年斯蒂芬森的「火箭号」机车在利物浦—曼彻斯特铁路比赛中获胜，开启了铁路牵引动力时代。工程师很快发现：机车能输出的功率有上限 P，而牵引力 F 与速度 v 受 P=Fv 的约束——低速时牵引力大、高速时牵引力被迫减小。若一开始就保持额定功率，牵引力 F=P/v 在 v→0 时趋于无穷，实际无法实现；因此真实机车常先以恒定加速度启动：牵引力恒为 F=f+ma，功率随速度线性增大，直到达到额定功率 P 的瞬间（速度 v₁=P/F）才转入恒功率阶段，此后 F=P/v 递减、加速度减小，速度渐近于最大值 vm=P/f。这段「先直线后曲线」的 v-t 图，正是中国高中物理最经典的机车启动压轴模型。',
     l2University:
-      '机车额定功率为 P、恒定阻力为 f、质量为 m。恒功率启动时：P=Fv，F=P/v，由牛顿第二定律 ma=P/v−f，即 v dv/dt=(P−fv)/m。令 x=fv/P∈[0,1)，可积分得 t=(m/f)[−x−ln(1−x)]，v-t 曲线在原点切线竖直、随 t 增大渐近于 vm=P/f；位移关系可由能量式 Pt−fx=½mv² 联立得到。F-v 图像为双曲线 F=P/v 与阻力水平线 F=f 的交点给出 vm。恒加速度启动时：先保持 a 恒定（画布取 a=2 m/s²），牵引力 F=f+ma 恒定，功率 P_实=Fv 线性增大；当 P_实 达到额定功率 P 时速度为转折点 v₁=P/(f+ma)，此后必须转入恒功率阶段，否则功率超限。恒功率阶段满足 m dv/dt=P/v−f，速度渐近于同一个 vm=P/f。无论哪种启动方式，达到最大速度的判据都是 F=f（a=0），因此 vm=P/f 与启动方式、质量 m 无关（质量只影响加速快慢与匀加速段牵引力）。若把机车视为可变质量系统（如火箭），则需用动量定理/变质量动力学修正，中学阶段按定质量模型处理。',
+      '机车额定功率为 P、恒定阻力为 f、质量为 m。恒功率启动时：P=Fv，F=P/v，由牛顿第二定律 ma=P/v−f，即 v dv/dt=(P−fv)/m。令 x=fv/P∈[0,1)，可积分得 t=(m/f)[−x−ln(1−x)]，v-t 曲线在原点切线竖直、随 t 增大渐近于 vm=P/f；位移关系可由能量式 Pt−fx=½mv² 联立得到。F-v 图像为双曲线 F=P/v 与阻力水平线 F=f 的交点给出 vm。恒加速度启动时：先保持 a 恒定（画布取 a=2 m/s²），牵引力 F=f+ma 恒定，功率 P实=Fv 线性增大；当 P实 达到额定功率 P 时速度为转折点 v₁=P/(f+ma)，此后必须转入恒功率阶段，否则功率超限。恒功率阶段满足 m dv/dt=P/v−f，速度渐近于同一个 vm=P/f。无论哪种启动方式，达到最大速度的判据都是 F=f（a=0），因此 vm=P/f 与启动方式、质量 m 无关（质量只影响加速快慢与匀加速段牵引力）。若把机车视为可变质量系统（如火箭），则需用动量定理/变质量动力学修正，中学阶段按定质量模型处理。',
     l2Equations: [
       {
         label: '功率—牵引力—速度关系',
@@ -664,7 +664,7 @@ const VEHICLE_STARTUP_ATOM: KnowledgeAtom = {
           vectorType: 'scalar',
           role: 'energy',
           signConvention: '机车可长期输出的最大功率，恒为正',
-          examPitfall: '恒功率段功率保持 P 不变；匀加速段实际功率 P_实=Fv 从 0 线性增大到 P，不能一开始就写 P=Fv。',
+          examPitfall: '恒功率段功率保持 P 不变；匀加速段实际功率 P实=Fv 从 0 线性增大到 P，不能一开始就写 P=Fv。',
           canvasTargetHint: '顶部 P 读数与下方 F-v 图像上的 F=P/v 双曲线'
         },
         {
@@ -1048,7 +1048,7 @@ const BOAT_RECOIL_ATOM: KnowledgeAtom = {
     l1Narrative:
       '人船模型是动量守恒最优雅的入门题：系统初态静止，水平方向不受外力，因此系统总动量始终为零、系统质心位置保持不变。人在船上从船尾走到船头，人相对船向前走了船长 L，船却向后退了一段；人向前走的对地位移 x₁ 与船后退的对地位移 x₂ 之间满足 m₁x₁=m₂x₂，且 x₁+x₂=L。质量大的一方位移小——这解释了为什么大船几乎不动、小船后退明显，也解释了火箭喷气、火炮反冲、冰面上两人互推后各自后退的共同规律。古人利用浮力造船，阿基米德建立浮力定律；而牛顿第三定律与动量守恒把「人—船—水」系统抽象成一条质心守恒律，成为以后处理二体问题、双星轨道乃至粒子碰撞的统一起点。',
     l2University:
-      '设人质量 m₁、船质量 m₂、船长 L，初始静止于静水，忽略水的阻力。系统水平方向合外力为零，动量守恒：m₁v₁−m₂v₂=0（v₁、v₂ 为对地速度大小，方向相反），任意时刻 m₁v₁=m₂v₂。对时间积分或直接由质心定义：x_C=(m₁x₁−m₂x₂)/(m₁+m₂)=常数（相对初始位置），故 m₁x₁=m₂x₂。人沿船从一端走到另一端时，人相对船的位移为 L，几何关系为 x₁+x₂=L，联立得 x₁=m₂L/(m₁+m₂)、x₂=m₁L/(m₁+m₂)；注意人越轻（m₁ 越小）反而对地位移 x₁ 越大。若人走到一半停下，上述关系对任意时刻的位移同样成立（s 为相对位移），船也同步停下。系统动能来自人的生物能：Q=½m₁v₁²+½m₂v₂²，等于内力做功；若人在船上加速/减速，水的阻力与船的惯性力共同作用使质心仍严格静止（无外力时）。若船受水的阻力不可忽略，则需对系统用动量定理加入冲量项，质心会缓慢漂移。',
+      '设人质量 m₁、船质量 m₂、船长 L，初始静止于静水，忽略水的阻力。系统水平方向合外力为零，动量守恒：m₁v₁−m₂v₂=0（v₁、v₂ 为对地速度大小，方向相反），任意时刻 m₁v₁=m₂v₂。对时间积分或直接由质心定义：xᴄ=(m₁x₁−m₂x₂)/(m₁+m₂)=常数（相对初始位置），故 m₁x₁=m₂x₂。人沿船从一端走到另一端时，人相对船的位移为 L，几何关系为 x₁+x₂=L，联立得 x₁=m₂L/(m₁+m₂)、x₂=m₁L/(m₁+m₂)；注意人越轻（m₁ 越小）反而对地位移 x₁ 越大。若人走到一半停下，上述关系对任意时刻的位移同样成立（s 为相对位移），船也同步停下。系统动能来自人的生物能：Q=½m₁v₁²+½m₂v₂²，等于内力做功；若人在船上加速/减速，水的阻力与船的惯性力共同作用使质心仍严格静止（无外力时）。若船受水的阻力不可忽略，则需对系统用动量定理加入冲量项，质心会缓慢漂移。',
     l2Equations: [
       {
         label: '系统水平动量守恒',
@@ -1087,7 +1087,7 @@ const BOAT_RECOIL_ATOM: KnowledgeAtom = {
       {
         id: 'sn-boat-lagrange',
         title: '质心坐标：二体问题的第一个约化',
-        body: '将系统坐标拆分为质心坐标 X_C 与相对坐标 r，无外力时 X_C 做匀速运动（初始静止则不动）；人船模型正是约化质量思想在中学阶段的雏形。',
+        body: '将系统坐标拆分为质心坐标 Xᴄ 与相对坐标 r，无外力时 Xᴄ 做匀速运动（初始静止则不动）；人船模型正是约化质量思想在中学阶段的雏形。',
         figureId: 'lagrange'
       }
     ],
@@ -1763,8 +1763,8 @@ const BINARY_STAR_ATOM: KnowledgeAtom = {
           },
           summary: (direction) =>
             direction === 'up'
-              ? '间距 L 增大：r1、r2 按比例增大，周期 T 按 L^{3/2} 增大，角速度 ω 减小，两星公转变慢。'
-              : '间距 L 减小：r1、r2 同比例减小，T 按 L^{3/2} 减小，ω 增大，公转变快。'
+              ? '间距 L 增大：r₁、r₂ 按比例增大，周期 T 随 L 的 3/2 次方增大，角速度 ω 减小，两星公转变慢。'
+              : '间距 L 减小：r₁、r₂ 同比例减小，T 随 L 的 3/2 次方减小，ω 增大，公转变快。'
         }
       ]
     },
@@ -1953,7 +1953,7 @@ const POINT_CHARGE_FIELD_ATOM: KnowledgeAtom = {
     l1Narrative:
       '1785 年库仑用扭秤测出电荷间作用力与电荷量乘积成正比、与距离平方成反比，使电学第一次拥有像万有引力一样精确的平方反比律。19 世纪法拉第用「力线」图像描述电荷周围的电场，麦克斯韦进一步把它写成方程：场线不是数学装饰，而是真实空间的矢量场。对于两个等量点电荷，异种时场线从正电荷出发终止于负电荷，连线中点场强叠加最大、电势恰为零，中垂线本身是一条等势线（φ=0）；同种时场线互相排斥背离，连线中点场强因对称抵消为零，电势却最高（正电荷情形），中垂线上场强沿中垂线向外、电势随距离单调降低。这一对「异种牵手、同种排斥」的对称图景，是理解电容器、静电屏蔽、电偶极子与分子极性的起点。',
     l2University:
-      '真空中点电荷电场 E=kq/r²（方向沿径向，正电荷向外），电势 φ=kq/r（取无穷远为零），k=1/(4πε₀)≈9.0×10⁹ N·m²/C²；多个点电荷满足矢量叠加 E=ΣE_i 与标量叠加 φ=Σφ_i。设两点电荷位于 (±d/2,0)，电荷量绝对值 q，异种时左 +q、右 −q，同种时均为 +q。在连线 y=0 上，异种情形 E_x=kq/(x+d/2)²+kq/(x−d/2)²（两方向相同），中点 E=8kq/d²、φ=0；同种情形中点 E=0、φ=4kq/d。在中垂线 x=0 上：同种 φ=2kq/√(r²+d²/4)，场强沿中垂线向外 E_⊥=2kqr/(r²+d²/4)^{3/2}（r 为到中点距离，r=0 时 E=0）；异种 φ≡0，场强平行于连线指向负电荷，大小 E_∥=kqd/(r²+d²/4)^{3/2}，中点最大 E=8kq/d²。等势面与电场线处处垂直，E=−∇φ；二维截面上等势线用 Marching Squares 数值追踪可见——异种为过中点的圆族与中垂直线，同种为包围两电荷的水滴/哑铃状闭合曲线，其中 φ=2kq/(d/2)=4kq/d 的临界等势线呈「8」字形自交于中点（鞍点）。远场处，同种电荷总电荷 2q 等效于单个 2q 点电荷（φ∝1/r 衰减），异种电荷总电荷为零、退化为电偶极子（φ∝d cosθ/r² 衰减更快）。',
+      '真空中点电荷电场 E=kq/r²（方向沿径向，正电荷向外），电势 φ=kq/r（取无穷远为零），k=1/(4πε₀)≈9.0×10⁹ N·m²/C²；多个点电荷满足矢量叠加 E=ΣEᵢ 与标量叠加 φ=Σφᵢ。设两点电荷位于 (±d/2,0)，电荷量绝对值 q，异种时左 +q、右 −q，同种时均为 +q。在连线 y=0 上，异种情形 Eₓ=kq/(x+d/2)²+kq/(x−d/2)²（两方向相同），中点 E=8kq/d²、φ=0；同种情形中点 E=0、φ=4kq/d。在中垂线 x=0 上：同种 φ=2kq/√(r²+d²/4)，场强沿中垂线向外 E_⊥=2kqr/(r²+d²/4)^{3/2}（r 为到中点距离，r=0 时 E=0）；异种 φ≡0，场强平行于连线指向负电荷，大小 E_∥=kqd/(r²+d²/4)^{3/2}，中点最大 E=8kq/d²。等势面与电场线处处垂直，E=−∇φ；二维截面上等势线用 Marching Squares 数值追踪可见——异种为过中点的圆族与中垂直线，同种为包围两电荷的水滴/哑铃状闭合曲线，其中 φ=2kq/(d/2)=4kq/d 的临界等势线呈「8」字形自交于中点（鞍点）。远场处，同种电荷总电荷 2q 等效于单个 2q 点电荷（φ∝1/r 衰减），异种电荷总电荷为零、退化为电偶极子（φ∝d cosθ/r² 衰减更快）。',
     l2Equations: [
       {
         label: '点电荷场强与电势',
@@ -2083,7 +2083,7 @@ const POINT_CHARGE_FIELD_ATOM: KnowledgeAtom = {
           vectorType: 'constant',
           role: 'neutral',
           signConvention: 'k=1/(4πε₀)≈9.0×10⁹ N·m²/C²',
-          examPitfall: '画布 q 用 nC 时 kq=9×q_nC V·m，代入前注意 10⁻⁹ 换算，不要直接把 nC 当 C。',
+          examPitfall: '画布 q 用 nC 时 kq=9×q(nC) V·m，代入前注意 10⁻⁹ 换算，不要直接把 nC 当 C。',
           canvasTargetHint: '场线强度与 E、φ 数值读数'
         },
         {

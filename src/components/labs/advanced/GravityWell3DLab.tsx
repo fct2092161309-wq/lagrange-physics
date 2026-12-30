@@ -565,7 +565,7 @@ export const GravityWell3DLab: FC<LabRuntimeProps> = (props) => {
         const T = (10 / cur.speed).toFixed(1);
         const rp = (ORBIT_A * (1 - cur.ecc)).toFixed(2);
         const ra = (ORBIT_A * (1 + cur.ecc)).toFixed(2);
-        hud.textContent = `M=${cur.mass.toFixed(2)}  e=${cur.ecc.toFixed(2)}  T=${T}s  r_p=${rp}  r_a=${ra}`;
+        hud.textContent = `M=${cur.mass.toFixed(2)}  偏心率 e=${cur.ecc.toFixed(2)}  周期 T=${T}s  近日距 r近=${rp}  远日距 r远=${ra}`;
       };
 
       const placeBodies = () => {

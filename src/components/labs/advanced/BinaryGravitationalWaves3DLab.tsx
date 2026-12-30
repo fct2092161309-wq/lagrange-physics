@@ -465,7 +465,7 @@ export const BinaryGravitationalWaves3DLab: FC<LabRuntimeProps> = (props) => {
         const hud = hudRef.current;
         if (!hud) return;
         const fOrb = cur.omega / TAU;
-        hud.textContent = `q=${cur.q.toFixed(2)}  f_orb=${fOrb.toFixed(3)}Hz  f_GW=2f=${(2 * fOrb).toFixed(3)}Hz  h₊∝${cur.amp.toFixed(2)}  四极 cos2φ`;
+        hud.textContent = `质量比 q=${cur.q.toFixed(2)}  轨道频率 f轨=${fOrb.toFixed(3)} Hz  引力波 f波=${(2 * fOrb).toFixed(3)} Hz  应变 h₊∝${cur.amp.toFixed(2)}  四极 cos2φ`;
       };
 
       const placeBodies = () => {

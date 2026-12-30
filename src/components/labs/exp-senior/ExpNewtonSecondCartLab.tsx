@@ -476,7 +476,7 @@ export const ExpNewtonSecondCartLab: FC<LabRuntimeProps> = ({
       }
       if (isStatic) {
         drawLabel(
-          'F ≤ f_max，小车静止',
+          'F ≤ f最大，小车静止',
           cartStartX + cartW / 2,
           trackY + 20,
           cForce,
